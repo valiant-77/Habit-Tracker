@@ -112,16 +112,19 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
             <!-- Today's tasks -->
-            <section class="lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-4 md:p-6 min-w-0">
+            <section class="relative lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-4 md:p-6 min-w-0">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-                    <div class="min-w-0">
+                    <div class="min-w-0 pr-[10rem] sm:pr-0">
                         <h2 class="text-lg md:text-xl font-bold text-gray-900 dark:text-gray-100">Today's tasks</h2>
                         <p id="todayDateLabel" class="text-sm text-gray-500 dark:text-gray-400"></p>
                     </div>
                     <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
-                        <div class="w-full sm:w-auto sm:min-w-[9rem] sm:max-w-[11rem]">
-                            <label for="dashboardScheduleSelect" class="sr-only">Schedule</label>
-                            <select id="dashboardScheduleSelect" class="schedule-select w-full text-sm rounded-lg border border-gray-300 dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"></select>
+                        <div class="absolute top-4 right-4 sm:relative sm:top-auto sm:right-auto min-w-0 z-10">
+                            <button type="button" id="dashboardScheduleChip" class="inline-flex items-center gap-1 max-w-[9.5rem] sm:max-w-[11rem] min-h-[36px] text-sm font-medium rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-800 dark:text-gray-100 px-2.5 py-1.5 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors" aria-haspopup="listbox" aria-expanded="false" aria-label="Select schedule">
+                                <span id="dashboardScheduleChipLabel" class="truncate">Schedule</span>
+                                <svg class="w-4 h-4 shrink-0 text-gray-500 dark:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                            </button>
+                            <div id="dashboardScheduleMenu" class="hidden absolute right-0 mt-1 w-44 max-h-64 overflow-y-auto rounded-lg bg-white dark:bg-slate-700 shadow-lg border border-gray-100 dark:border-slate-600 py-1" role="listbox" aria-label="Schedules"></div>
                         </div>
                         <div class="flex flex-wrap gap-2">
                             <a href="/app/schedule.html" class="inline-flex items-center text-sm px-3 py-2 rounded-lg border border-gray-200 dark:border-slate-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-slate-700 touch-manipulation">Edit schedule</a>
@@ -370,8 +373,39 @@
         }
 
         let dashboardSchedules = [];
-        let ignoreDashboardScheduleChange = false;
         let dashboardLoadToken = 0;
+        const dashboardScheduleChip = document.getElementById('dashboardScheduleChip');
+        const dashboardScheduleChipLabel = document.getElementById('dashboardScheduleChipLabel');
+        const dashboardScheduleMenu = document.getElementById('dashboardScheduleMenu');
+
+        function closeDashboardScheduleMenu() {
+            dashboardScheduleMenu.classList.add('hidden');
+            dashboardScheduleChip.setAttribute('aria-expanded', 'false');
+        }
+
+        function renderDashboardScheduleChip(active) {
+            dashboardScheduleChipLabel.textContent = active ? active.name : 'Schedule';
+            dashboardScheduleMenu.innerHTML = '';
+            dashboardSchedules.forEach((schedule) => {
+                const isActive = active && String(schedule._id) === String(active._id);
+                const option = document.createElement('button');
+                option.type = 'button';
+                option.role = 'option';
+                option.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                option.className = isActive
+                    ? 'w-full text-left px-3 py-2 text-sm font-medium text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-slate-600'
+                    : 'w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-slate-600';
+                option.textContent = schedule.name;
+                option.addEventListener('click', function () {
+                    closeDashboardScheduleMenu();
+                    if (isActive) return;
+                    const next = resolveActiveSchedule(dashboardSchedules, schedule._id);
+                    renderDashboardScheduleChip(next);
+                    loadDashboard();
+                });
+                dashboardScheduleMenu.appendChild(option);
+            });
+        }
 
         async function loadDashboard() {
             const loadToken = ++dashboardLoadToken;
@@ -385,9 +419,7 @@
                 const active = resolveActiveSchedule(dashboardSchedules);
                 const scheduleId = active ? String(active._id) : null;
 
-                ignoreDashboardScheduleChange = true;
-                fillScheduleSelect(document.getElementById('dashboardScheduleSelect'), dashboardSchedules, scheduleId);
-                ignoreDashboardScheduleChange = false;
+                renderDashboardScheduleChip(active);
 
                 const [tasksResponse, ratesResponse] = await Promise.all([
                     api(withScheduleId('/api/tasks', scheduleId)),
@@ -413,14 +445,20 @@
             }
         }
 
-        const dashboardScheduleSelect = document.getElementById('dashboardScheduleSelect');
-        if (dashboardScheduleSelect) {
-            dashboardScheduleSelect.addEventListener('change', function () {
-                if (ignoreDashboardScheduleChange) return;
-                resolveActiveSchedule(dashboardSchedules, dashboardScheduleSelect.value);
-                loadDashboard();
-            });
-        }
+        dashboardScheduleChip.addEventListener('click', function () {
+            const open = dashboardScheduleMenu.classList.toggle('hidden') === false;
+            dashboardScheduleChip.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest('#dashboardScheduleChip') && !event.target.closest('#dashboardScheduleMenu')) {
+                closeDashboardScheduleMenu();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') closeDashboardScheduleMenu();
+        });
 
         fetchUserData();
         loadDashboard();

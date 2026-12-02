@@ -86,17 +86,19 @@
         <!-- Calendar Content -->
         <div class="max-w-5xl mx-auto px-4 py-8 w-full">
             <div class="relative bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-3 sm:p-6 md:p-8">
-                <div class="absolute top-3 right-3 sm:top-4 sm:right-4 z-10">
-                    <button type="button" id="calendarScheduleChip" class="inline-flex items-center gap-1 max-w-[9.5rem] sm:max-w-[11rem] min-h-[36px] text-sm font-medium rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-800 dark:text-gray-100 px-2.5 py-1.5 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors" aria-haspopup="listbox" aria-expanded="false">
-                        <span id="calendarScheduleChipLabel" class="truncate">Schedule</span>
-                        <svg class="w-4 h-4 shrink-0 text-gray-500 dark:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
-                    </button>
-                    <div id="calendarScheduleMenu" class="hidden absolute right-0 mt-1 w-44 max-h-64 overflow-y-auto rounded-lg bg-white dark:bg-slate-700 shadow-lg border border-gray-100 dark:border-slate-600 py-1" role="listbox"></div>
-                </div>
-                <div class="flex items-center justify-center gap-2 sm:gap-4 mb-4 sm:mb-6 px-12 sm:px-16">
+                <div class="flex items-center justify-center gap-2 sm:gap-4 mb-3 md:mb-6 md:px-16">
                     <button id="prevMonth" class="w-10 h-10 md:w-11 md:h-11 shrink-0 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full hover:bg-blue-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-blue-600 transition-all">&larr;</button>
                     <h1 id="currentMonthYear" class="text-lg sm:text-3xl font-bold text-center text-gray-900 dark:text-gray-100 min-w-0 sm:min-w-[14rem]">February 2025</h1>
                     <button id="nextMonth" class="w-10 h-10 md:w-11 md:h-11 shrink-0 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full hover:bg-blue-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-blue-600 transition-all">&rarr;</button>
+                </div>
+                <div class="flex justify-center md:block mb-4 sm:mb-6 md:mb-0">
+                    <div class="relative z-10 md:absolute md:top-4 md:right-4">
+                        <button type="button" id="calendarScheduleChip" class="inline-flex items-center gap-1 max-w-[9.5rem] sm:max-w-[11rem] min-h-[36px] text-sm font-medium rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-800 dark:text-gray-100 px-2.5 py-1.5 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors" aria-haspopup="listbox" aria-expanded="false">
+                            <span id="calendarScheduleChipLabel" class="truncate">Schedule</span>
+                            <svg class="w-4 h-4 shrink-0 text-gray-500 dark:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                        </button>
+                        <div id="calendarScheduleMenu" class="hidden absolute left-1/2 -translate-x-1/2 md:left-auto md:right-0 md:translate-x-0 top-full mt-1 w-44 max-h-64 overflow-y-auto rounded-lg bg-white dark:bg-slate-700 shadow-lg border border-gray-100 dark:border-slate-600 py-1" role="listbox"></div>
+                    </div>
                 </div>
                 <div class="max-w-3xl mx-auto">
                 <div id="calendarWeekdays" class="grid grid-cols-7 gap-2 sm:gap-3"></div>
