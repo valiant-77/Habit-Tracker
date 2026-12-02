@@ -66,14 +66,16 @@
         </div>
 
         <div class="relative bg-white dark:bg-slate-800 p-5 sm:p-8 rounded-2xl shadow-lg mb-8">
-            <div class="absolute top-3 right-3 sm:top-4 sm:right-4 z-10">
-                <button type="button" id="progressScheduleChip" class="inline-flex items-center gap-1 max-w-[9.5rem] sm:max-w-[11rem] min-h-[36px] text-sm font-medium rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-800 dark:text-gray-100 px-2.5 py-1.5 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors" aria-haspopup="listbox" aria-expanded="false">
-                    <span id="progressScheduleChipLabel" class="truncate">Schedule</span>
-                    <svg class="w-4 h-4 shrink-0 text-gray-500 dark:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
-                </button>
-                <div id="progressScheduleMenu" class="hidden absolute right-0 mt-1 w-44 max-h-64 overflow-y-auto rounded-lg bg-white dark:bg-slate-700 shadow-lg border border-gray-100 dark:border-slate-600 py-1" role="listbox"></div>
+            <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 text-center mb-3 md:px-16">Monthly Progress</h2>
+            <div class="flex justify-center md:block mb-3 md:mb-0">
+                <div class="relative z-10 md:absolute md:top-4 md:right-4">
+                    <button type="button" id="progressScheduleChip" class="inline-flex items-center gap-1 max-w-[9.5rem] sm:max-w-[11rem] min-h-[36px] text-sm font-medium rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-800 dark:text-gray-100 px-2.5 py-1.5 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="progressScheduleChipLabel" class="truncate">Schedule</span>
+                        <svg class="w-4 h-4 shrink-0 text-gray-500 dark:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                    </button>
+                    <div id="progressScheduleMenu" class="hidden absolute left-1/2 -translate-x-1/2 md:left-auto md:right-0 md:translate-x-0 top-full mt-1 w-44 max-h-64 overflow-y-auto rounded-lg bg-white dark:bg-slate-700 shadow-lg border border-gray-100 dark:border-slate-600 py-1" role="listbox"></div>
+                </div>
             </div>
-            <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 text-center mb-3 px-12 sm:px-16">Monthly Progress</h2>
             <div class="flex items-center justify-center gap-4 mb-2">
                 <button id="prevMonth" class="w-10 h-10 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full hover:bg-blue-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-blue-600 transition-all">&larr;</button>
                 <h4 id="monthLabel" class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 min-w-[10rem] text-center"></h4>
@@ -97,10 +99,13 @@
             <p class="text-center mb-6">
                 <span id="yearAvg" class="inline-block px-4 py-2 rounded-full bg-purple-50 dark:bg-purple-950 text-purple-800 dark:text-purple-200 font-semibold text-sm sm:text-base">—</span>
             </p>
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto" id="heatmapScroll">
                 <div id="heatmap" class="flex min-w-max"></div>
             </div>
-            <p id="heatmapTip" class="mt-3 text-center text-sm text-gray-500 dark:text-gray-400 min-h-[1.25rem]">Tap a day to see its completion</p>
+            <div id="heatmapTooltip" class="heatmap-chart-tooltip hidden" role="tooltip">
+                <div id="heatmapTooltipTitle" class="font-semibold"></div>
+                <div id="heatmapTooltipBody"></div>
+            </div>
         </div>
     </div>
 
@@ -393,6 +398,37 @@
             }
         }
 
+        function hideHeatmapTooltip() {
+            const tooltip = document.getElementById('heatmapTooltip');
+            if (tooltip) tooltip.classList.add('hidden');
+        }
+
+        function showHeatmapTooltip(cell, title, body) {
+            const tooltip = document.getElementById('heatmapTooltip');
+            const titleEl = document.getElementById('heatmapTooltipTitle');
+            const bodyEl = document.getElementById('heatmapTooltipBody');
+            if (!tooltip || !titleEl || !bodyEl) return;
+            titleEl.textContent = title;
+            bodyEl.textContent = body;
+            tooltip.classList.remove('hidden');
+            const rect = cell.getBoundingClientRect();
+            let left = rect.left + rect.width / 2;
+            let top = rect.top;
+            tooltip.style.left = left + 'px';
+            tooltip.style.top = top + 'px';
+            tooltip.style.transform = 'translate(-50%, calc(-100% - 8px))';
+            const tipRect = tooltip.getBoundingClientRect();
+            if (tipRect.left < 8) {
+                tooltip.style.left = (left - tipRect.left + 8) + 'px';
+            } else if (tipRect.right > window.innerWidth - 8) {
+                tooltip.style.left = (left - (tipRect.right - (window.innerWidth - 8))) + 'px';
+            }
+            if (tipRect.top < 8) {
+                tooltip.style.top = (rect.bottom + 8) + 'px';
+                tooltip.style.transform = 'translate(-50%, 0)';
+            }
+        }
+
         // Function to render the yearly heatmap
         async function renderYearlyHeatmap(year) {
             const startDate = `${year}-01-01`;
@@ -408,8 +444,7 @@
             
             if (completionData) {
                 heatmap.innerHTML = "";
-                const heatmapTip = document.getElementById('heatmapTip');
-                if (heatmapTip) heatmapTip.textContent = 'Tap a day to see its completion';
+                hideHeatmapTooltip();
                 
                 const existingLegend = document.querySelector('.heatmap-legend');
                 if (existingLegend) {
@@ -447,27 +482,21 @@
                         const isFuture = cellDate > today;
                         const completionRate = completionData[dateKey] || 0;
 
-                        const statusText = isFuture
-                            ? `${monthNames[month]} ${day}, ${year}: upcoming`
-                            : `${monthNames[month]} ${day}, ${year}: ${completionRate.toFixed(1)}%`;
+                        const statusTitle = `${monthNames[month]} ${day}, ${year}`;
+                        const statusBody = isFuture ? 'Upcoming' : `Completion: ${completionRate.toFixed(1)}%`;
                         cell.className = `w-8 h-8 flex-shrink-0 rounded-md cursor-pointer ${getHeatmapColor(completionRate, isFuture)} hover:ring-2 hover:ring-blue-400 hover:ring-offset-1 dark:hover:ring-offset-slate-800 transition-all duration-200`;
-                        cell.title = statusText;
                         cell.setAttribute('role', 'button');
-                        cell.setAttribute('aria-label', statusText);
+                        cell.setAttribute('aria-label', `${statusTitle}: ${statusBody}`);
                         cell.tabIndex = 0;
-                        const showHeatmapStatus = function () {
-                            heatmap.querySelectorAll('.heatmap-cell-active').forEach(function (el) {
-                                el.classList.remove('heatmap-cell-active', 'ring-2', 'ring-blue-400', 'ring-offset-1', 'dark:ring-offset-slate-800');
-                            });
-                            cell.classList.add('heatmap-cell-active', 'ring-2', 'ring-blue-400', 'ring-offset-1', 'dark:ring-offset-slate-800');
-                            const tip = document.getElementById('heatmapTip');
-                            if (tip) tip.textContent = statusText;
+                        const showHeatmapStatus = function (event) {
+                            if (event) event.stopPropagation();
+                            showHeatmapTooltip(cell, statusTitle, statusBody);
                         };
                         cell.addEventListener('click', showHeatmapStatus);
                         cell.addEventListener('keydown', function (event) {
                             if (event.key === 'Enter' || event.key === ' ') {
                                 event.preventDefault();
-                                showHeatmapStatus();
+                                showHeatmapStatus(event);
                             }
                         });
                         monthRow.appendChild(cell);
@@ -634,11 +663,23 @@
             if (!event.target.closest('#progressScheduleChip') && !event.target.closest('#progressScheduleMenu')) {
                 closeProgressScheduleMenu();
             }
+            if (!event.target.closest('#heatmap')) {
+                hideHeatmapTooltip();
+            }
         });
 
         document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') closeProgressScheduleMenu();
+            if (event.key === 'Escape') {
+                closeProgressScheduleMenu();
+                hideHeatmapTooltip();
+            }
         });
+
+        const heatmapScroll = document.getElementById('heatmapScroll');
+        if (heatmapScroll) {
+            heatmapScroll.addEventListener('scroll', hideHeatmapTooltip, { passive: true });
+        }
+        window.addEventListener('scroll', hideHeatmapTooltip, { passive: true });
 
         initProgress();
     </script>
