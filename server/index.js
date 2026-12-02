@@ -1,0 +1,50 @@
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '../.env') });
+const express = require('express');
+const mongoose = require('mongoose');
+
+const authRoutes = require('./routes/auth');
+const taskRoutes = require('./routes/tasks');
+const completionRoutes = require('./routes/completion');
+
+const app = express();
+const PORT = process.env.PORT;
+const MONGODB_URI = process.env.MONGODB_URI;
+
+async function connectToMongoDB() {
+    const retries = 10;
+    for (let attempt = 1; attempt <= retries; attempt++) {
+        try {
+            await mongoose.connect(MONGODB_URI);
+            console.log('Connected to MongoDB');
+            return;
+        } catch (err) {
+            console.error(`MongoDB connect attempt ${attempt}/${retries} failed:`, err.message);
+            if (attempt === retries) {
+                console.error('Failed to connect to MongoDB after retries');
+                return;
+            }
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+        }
+    }
+}
+
+connectToMongoDB();
+
+app.use(express.json());
+
+['dashboard', 'schedule', 'calendar', 'progress'].forEach((page) => {
+    app.get(`/Dashboard/${page}.html`, (req, res) => {
+        res.redirect(`/app/${page}.html`);
+    });
+});
+
+app.use(express.static(path.join(__dirname, '../client')));
+
+app.use('/api', authRoutes);
+app.use('/api/tasks', taskRoutes);
+app.use('/api/completion-rates', completionRoutes);
+
+app.listen(PORT, () => {
+    console.log(`Server is running on http://localhost:${PORT}`);
+});

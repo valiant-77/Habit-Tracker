@@ -4,23 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Calendar - HabitTracker</title>
-    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-    <script>
-        (function () {
-            try {
-                var theme = localStorage.getItem('theme');
-                if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                    document.documentElement.classList.add('dark');
-                }
-            } catch (e) {}
-        })();
-    </script>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <script src="/js/theme.js"></script>
+    <script src="/js/auth.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = { darkMode: 'class' };
     </script>
+    <link rel="stylesheet" href="/css/app.css">
     <style>
-        html.dark { color-scheme: dark; }
         body {
             display: flex;
             flex-direction: column;
@@ -41,30 +33,6 @@
             overflow-y: auto;
             scrollbar-width: thin;
         }
-
-        #appSidebar { top: 4rem; width: 15rem; transition: width 0.2s ease, transform 0.2s ease; }
-        #appSidebar.collapsed { width: 4.5rem; }
-        #appSidebar.collapsed .sidebar-label { display: none; }
-        #appSidebar.collapsed .sidebar-link { justify-content: center; padding-left: 0.5rem; padding-right: 0.5rem; }
-        #sidebarEdgeIcon { transition: transform 0.2s ease; }
-        #appSidebar.collapsed #sidebarEdgeIcon { transform: rotate(180deg); }
-        #appMain, #appFooter { transition: margin-left 0.2s ease; }
-        @media (min-width: 768px) {
-            #appMain, #appFooter { margin-left: 15rem; }
-            #appMain.rail, #appFooter.rail { margin-left: 4.5rem; }
-        }
-        @media (max-width: 767px) {
-            #appSidebar, #appSidebar.collapsed { width: 15rem; }
-            #appHeader {
-                height: calc(3rem + env(safe-area-inset-top, 0px));
-                padding-top: env(safe-area-inset-top, 0px);
-                box-sizing: border-box;
-            }
-            #appSidebar {
-                top: calc(3rem + env(safe-area-inset-top, 0px));
-                padding-bottom: env(safe-area-inset-bottom, 0px);
-            }
-        }
     </style>
 </head>
 <body class="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-100 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950">
@@ -76,7 +44,7 @@
             <button type="button" id="sidebarMenuButton" class="p-2 -ml-1 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 md:hidden touch-manipulation" onclick="toggleSidebar()" aria-label="Toggle sidebar" aria-controls="appSidebar" aria-expanded="false">
                 <svg class="w-6 h-6 text-gray-700 dark:text-gray-200" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
             </button>
-            <a href="dashboard.html" class="text-lg md:text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent shrink-0">HabitTracker</a>
+            <a href="/app/dashboard.html" class="text-lg md:text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent shrink-0">HabitTracker</a>
             <span class="hidden sm:inline text-gray-300 dark:text-slate-600">|</span>
             <span class="hidden sm:inline text-base md:text-lg font-semibold text-gray-700 dark:text-gray-200 truncate">Tasks</span>
         </div>
@@ -94,19 +62,19 @@
             <svg id="sidebarEdgeIcon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" /></svg>
         </button>
         <nav class="flex-1 p-2 space-y-1">
-            <a href="dashboard.html" title="Dashboard" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-slate-800">
+            <a href="/app/dashboard.html" title="Dashboard" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-slate-800">
                 <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
                 <span class="sidebar-label">Dashboard</span>
             </a>
-            <a href="schedule.html" title="Schedule" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-slate-800">
+            <a href="/app/schedule.html" title="Schedule" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-slate-800">
                 <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
                 <span class="sidebar-label">Schedule</span>
             </a>
-            <a href="calendar.html" title="Tasks" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg bg-blue-50 text-blue-700 font-medium dark:bg-blue-950 dark:text-blue-300">
+            <a href="/app/calendar.html" title="Tasks" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg bg-blue-50 text-blue-700 font-medium dark:bg-blue-950 dark:text-blue-300">
                 <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                 <span class="sidebar-label">Tasks</span>
             </a>
-            <a href="progress.html" title="Progress" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-slate-800">
+            <a href="/app/progress.html" title="Progress" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-slate-800">
                 <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
                 <span class="sidebar-label">Progress</span>
             </a>
@@ -117,14 +85,17 @@
 
         <!-- Calendar Content -->
         <div class="max-w-5xl mx-auto px-4 py-8 w-full">
-            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-3 sm:p-8 md:p-10">
-                <div class="flex items-center justify-center gap-2 sm:gap-4 mb-4 sm:mb-8">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-3 sm:p-6 md:p-8">
+                <div class="flex items-center justify-center gap-2 sm:gap-4 mb-4 sm:mb-6">
                     <button id="prevMonth" class="w-10 h-10 md:w-11 md:h-11 shrink-0 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full hover:bg-blue-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-blue-600 transition-all">&larr;</button>
                     <h1 id="currentMonthYear" class="text-lg sm:text-3xl font-bold text-center text-gray-900 dark:text-gray-100 min-w-0 sm:min-w-[14rem]">February 2025</h1>
                     <button id="nextMonth" class="w-10 h-10 md:w-11 md:h-11 shrink-0 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full hover:bg-blue-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-blue-600 transition-all">&rarr;</button>
                 </div>
-                <div id="calendarGrid" class="grid grid-cols-7 gap-1 sm:gap-3 md:gap-4">
+                <div class="max-w-3xl mx-auto">
+                <div id="calendarWeekdays" class="grid grid-cols-7 gap-2 sm:gap-3"></div>
+                <div id="calendarGrid" class="grid grid-cols-7 gap-2 sm:gap-3 mt-1">
                     <!-- Days will be dynamically generated here -->
+                </div>
                 </div>
                 <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mt-6 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
                     <span class="inline-flex items-center gap-2"><span class="w-6 h-1.5 rounded-full bg-gray-300"></span> None</span>
@@ -141,7 +112,8 @@
             <!-- Close Button -->
             <button id="closeModal" class="absolute top-3 right-3 w-7 h-7 flex items-center justify-center rounded-full text-gray-500 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700 hover:text-gray-800 dark:hover:text-white text-xl">&times;</button>
     
-            <h2 id="modalTitle" class="text-lg md:text-xl font-bold text-gray-900 dark:text-gray-100 mb-4 pr-8">Checklist</h2>
+            <h2 id="modalTitle" class="text-lg md:text-xl font-bold text-gray-900 dark:text-gray-100 mb-1 pr-8">Checklist</h2>
+            <p id="modalHint" class="hidden text-sm text-gray-500 dark:text-gray-400 mb-4 pr-8">Tasks can only be marked complete on or before today.</p>
             <div class="tasks-container">
                 <ul id="checklistList" class="divide-y divide-gray-100 dark:divide-slate-700"></ul>
             </div>
@@ -156,74 +128,9 @@
     </footer>
 
     <!-- JavaScript for Dynamic Calendar and Checklist -->
+    <script src="/js/api.js"></script>
+    <script src="/js/sidebar.js"></script>
     <script>
-        function isDarkTheme() {
-            return document.documentElement.classList.contains('dark');
-        }
-        function syncThemeToggle() {
-            const dark = isDarkTheme();
-            const sun = document.getElementById('themeIconSun');
-            const moon = document.getElementById('themeIconMoon');
-            if (sun) sun.classList.toggle('hidden', !dark);
-            if (moon) moon.classList.toggle('hidden', dark);
-            const btn = document.getElementById('themeToggle');
-            if (btn) btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-        }
-        function toggleTheme() {
-            document.documentElement.classList.toggle('dark');
-            localStorage.setItem('theme', isDarkTheme() ? 'dark' : 'light');
-            syncThemeToggle();
-            window.dispatchEvent(new Event('themechange'));
-        }
-        syncThemeToggle();
-        function isMobileNav() {
-            return window.innerWidth < 768;
-        }
-        function toggleSidebar(open) {
-            const sidebar = document.getElementById('appSidebar');
-            const edgeBtn = document.getElementById('sidebarEdgeToggle');
-            const overlay = document.getElementById('sidebarOverlay');
-            const main = document.getElementById('appMain');
-            const footer = document.getElementById('appFooter');
-            const menuBtn = document.getElementById('sidebarMenuButton');
-            const mobile = isMobileNav();
-            if (typeof open !== 'boolean') {
-                open = mobile ? sidebar.classList.contains('-translate-x-full') : sidebar.classList.contains('collapsed');
-            }
-            if (mobile) {
-                sidebar.classList.remove('collapsed');
-                sidebar.classList.toggle('-translate-x-full', !open);
-                overlay.classList.toggle('hidden', !open);
-                if (main) main.classList.remove('rail');
-                if (footer) footer.classList.remove('rail');
-                if (menuBtn) menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-            } else {
-                sidebar.classList.remove('-translate-x-full');
-                sidebar.classList.toggle('collapsed', !open);
-                overlay.classList.add('hidden');
-                if (main) main.classList.toggle('rail', !open);
-                if (footer) footer.classList.toggle('rail', !open);
-                localStorage.setItem('sidebarOpen', open ? '1' : '0');
-                if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
-            if (edgeBtn) {
-                const isExpanded = !sidebar.classList.contains('collapsed');
-                edgeBtn.setAttribute('aria-label', isExpanded ? 'Collapse sidebar' : 'Expand sidebar');
-            }
-            }
-        }
-        (function initSidebar() {
-            if (isMobileNav()) toggleSidebar(false);
-            else toggleSidebar(localStorage.getItem('sidebarOpen') !== '0');
-        })();
-
-        const token = localStorage.getItem('token');
-        document.getElementById('logoutButton').addEventListener('click', (e) => {
-            e.preventDefault();
-            if (confirm('Are you sure you want to logout?')) {
-                localStorage.removeItem('token');
-                window.location.href = '../index.html';
-            }
-        });
         let currentDate = new Date();
         const calendarGrid = document.getElementById('calendarGrid');
         const currentMonthYear = document.getElementById('currentMonthYear');
@@ -249,6 +156,14 @@
 
         function isCompletedOn(task, dateKey) {
             return !!(task.completed && task.completed[dateKey]);
+        }
+
+        function isFutureDay(year, monthIndex, day) {
+            const selected = new Date(year, monthIndex, day);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            selected.setHours(0, 0, 0, 0);
+            return selected > today;
         }
 
         function dayDotClass(year, monthIndex, day) {
@@ -307,7 +222,9 @@
 
         // Function to render the calendar
         function renderCalendar() {
-            calendarGrid.innerHTML = ''; // Clear the grid
+            calendarGrid.innerHTML = '';
+            const weekdayRow = document.getElementById('calendarWeekdays');
+            weekdayRow.innerHTML = '';
 
             const monthNames = [
                 'January', 'February', 'March', 'April', 'May', 'June',
@@ -327,30 +244,32 @@
                 const header = document.createElement('div');
                 header.className = 'text-center font-semibold text-xs sm:text-sm text-gray-600 dark:text-gray-400 py-2';
                 header.textContent = day;
-                calendarGrid.appendChild(header);
+                weekdayRow.appendChild(header);
             });
+
+            const cellBase = 'aspect-square w-full min-w-0 box-border flex flex-col items-center justify-center rounded-xl';
 
             for (let i = 0; i < firstDay; i++) {
                 const emptyDay = document.createElement('div');
-                emptyDay.className = 'aspect-square';
+                emptyDay.className = cellBase;
                 calendarGrid.appendChild(emptyDay);
             }
 
             for (let i = 1; i <= daysInMonth; i++) {
                 const isToday = isCurrentMonth && i === today.getDate();
-                const isFuture = new Date(year, month, i) > new Date(today.getFullYear(), today.getMonth(), today.getDate());
+                const isFuture = isFutureDay(year, month, i);
                 const dayBox = document.createElement('div');
                 dayBox.className = isToday
-                    ? 'aspect-square sm:aspect-auto sm:min-h-[4.75rem] md:min-h-[5.5rem] flex flex-col items-center justify-center border-2 border-blue-500 rounded-xl shadow-sm bg-blue-50 dark:bg-blue-950 ring-2 ring-blue-200 dark:ring-blue-800 hover:shadow-md transition-shadow'
-                    : 'aspect-square sm:aspect-auto sm:min-h-[4.75rem] md:min-h-[5.5rem] flex flex-col items-center justify-center border border-gray-200 dark:border-slate-600 rounded-xl bg-gray-50 dark:bg-slate-900 hover:shadow-md hover:border-purple-200 dark:hover:border-purple-400 transition-shadow';
+                    ? `${cellBase} border-2 border-blue-500 shadow-sm bg-blue-50 dark:bg-blue-950 ring-2 ring-blue-200 dark:ring-blue-800 hover:shadow-md transition-shadow`
+                    : `${cellBase} border-2 border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-900 hover:shadow-md hover:border-purple-200 dark:hover:border-purple-400 transition-shadow`;
 
-                let dayButton = document.createElement("button");
+                const dayButton = document.createElement('button');
                 const dotClass = isFuture ? 'bg-transparent' : dayDotClass(year, month, i);
                 dayButton.innerHTML = `
                     <span class="font-semibold text-sm sm:text-base md:text-lg ${isToday ? 'text-blue-700 dark:text-blue-300' : 'text-gray-800 dark:text-gray-100'}">${i}</span>
                     <span class="mt-1 sm:mt-1.5 h-1.5 w-5 sm:w-6 rounded-full ${dotClass}"></span>
                 `;
-                dayButton.className = "w-full h-full flex flex-col items-center justify-center rounded-xl py-1";
+                dayButton.className = 'w-full h-full flex flex-col items-center justify-center rounded-xl py-1';
                 dayButton.onclick = function () {
                     openChecklist(i);
                 };
@@ -363,11 +282,14 @@
         async function openChecklist(day) {
             const selectedDate = formatDateKey(currentDate.getFullYear(), currentDate.getMonth(), day);
             const titleDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
+            const futureDay = isFutureDay(currentDate.getFullYear(), currentDate.getMonth(), day);
             modalTitle.textContent = titleDate.toLocaleDateString(undefined, {
                 weekday: 'long',
                 month: 'short',
                 day: 'numeric',
             });
+            const modalHint = document.getElementById('modalHint');
+            if (modalHint) modalHint.classList.toggle('hidden', !futureDay);
             checklistList.innerHTML = "";
 
             try {
@@ -389,7 +311,7 @@
                 if (tasks.length === 0) {
                     const taskItem = document.createElement("li");
                     taskItem.className = "py-3 text-gray-600 dark:text-gray-400";
-                    taskItem.innerHTML = 'No tasks yet. Add some on the <a href="schedule.html" class="text-blue-600 dark:text-blue-400 font-medium underline">Schedule</a> page.';
+                    taskItem.innerHTML = 'No tasks yet. Add some on the <a href="/app/schedule.html" class="text-blue-600 dark:text-blue-400 font-medium underline">Schedule</a> page.';
                     checklistList.appendChild(taskItem);
                 } else {
                 tasks.forEach(task => {
@@ -397,12 +319,14 @@
                     const taskItem = document.createElement("li");
                     taskItem.className = "py-3 flex items-center gap-3";
                     taskItem.innerHTML = `
-                        <input type="checkbox" class="h-5 w-5 rounded text-blue-600 focus:ring-blue-500 flex-shrink-0"
-                            ${isCompleted ? 'checked' : ''} data-task-id="${escapeHtml(task._id)}">
+                        <input type="checkbox" class="h-5 w-5 rounded text-blue-600 focus:ring-blue-500 flex-shrink-0 ${futureDay ? 'opacity-50 cursor-not-allowed' : ''}"
+                            ${isCompleted ? 'checked' : ''} ${futureDay ? 'disabled' : ''} data-task-id="${escapeHtml(task._id)}">
                         <span class="min-w-0 flex-1 text-sm md:text-base text-gray-800 dark:text-gray-100 ${isCompleted ? 'line-through text-gray-400' : ''}">${escapeHtml(task.name)}</span>
                         <span class="text-sm text-gray-500 whitespace-nowrap">${escapeHtml(formatTimeDisplay(task.time, task.endTime))}</span>
                     `;
                     checklistList.appendChild(taskItem);
+
+                    if (futureDay) return;
 
                     const checkbox = taskItem.querySelector('input[type="checkbox"]');
                     const nameEl = taskItem.querySelector('span.min-w-0');
@@ -435,9 +359,7 @@
         }
 
         async function loadCalendarTasks() {
-            const response = await fetch('/api/tasks', {
-                headers: { 'Authorization': token },
-            });
+            const response = await api('/api/tasks');
             if (!response.ok) throw new Error('Failed to fetch tasks');
             calendarTasks = await response.json();
         }
@@ -445,12 +367,8 @@
         // Function to update task completion status
         async function updateTaskCompletionStatus(taskId, completed, date) {
             try {
-                const response = await fetch(`/api/tasks/${taskId}/complete`, {
+                const response = await api(`/api/tasks/${taskId}/complete`, {
                     method: 'PATCH',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': token, 
-                    },
                     body: JSON.stringify({ completed, date }),
                 });
 

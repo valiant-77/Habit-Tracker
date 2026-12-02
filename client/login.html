@@ -4,17 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Login - HabitTracker</title>
-    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-    <script>
-        (function () {
-            try {
-                var theme = localStorage.getItem('theme');
-                if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                    document.documentElement.classList.add('dark');
-                }
-            } catch (e) {}
-        })();
-    </script>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <script src="/js/theme.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = { darkMode: 'class' };
@@ -167,24 +158,6 @@
 
     <!-- JavaScript for Login Form -->
     <script>
-        function isDarkTheme() {
-            return document.documentElement.classList.contains('dark');
-        }
-        function syncThemeToggle() {
-            const dark = isDarkTheme();
-            const sun = document.getElementById('themeIconSun');
-            const moon = document.getElementById('themeIconMoon');
-            if (sun) sun.classList.toggle('hidden', !dark);
-            if (moon) moon.classList.toggle('hidden', dark);
-            const btn = document.getElementById('themeToggle');
-            if (btn) btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-        }
-        function toggleTheme() {
-            document.documentElement.classList.toggle('dark');
-            localStorage.setItem('theme', isDarkTheme() ? 'dark' : 'light');
-            syncThemeToggle();
-        }
-        syncThemeToggle();
         function showMessage(message) {
             const messageDisplay = document.getElementById('messageDisplay');
             messageDisplay.textContent = message;
@@ -248,7 +221,7 @@
                     // Show success message and redirect to the dashboard
                     showMessage('Login successful! Redirecting to dashboard...');
                     setTimeout(() => {
-                        window.location.href = './Dashboard/dashboard.html';
+                        window.location.href = '/app/dashboard.html';
                     }, 1000); // Redirect after 1 second
                 } else {
                     // Display error message

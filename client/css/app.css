@@ -1,0 +1,27 @@
+html.dark { color-scheme: dark; }
+
+#appSidebar { top: 4rem; width: 15rem; transition: width 0.2s ease, transform 0.2s ease; }
+#appSidebar.collapsed { width: 4.5rem; }
+#appSidebar.collapsed .sidebar-label { display: none; }
+#appSidebar.collapsed .sidebar-link { justify-content: center; padding-left: 0.5rem; padding-right: 0.5rem; }
+#sidebarEdgeIcon { transition: transform 0.2s ease; }
+#appSidebar.collapsed #sidebarEdgeIcon { transform: rotate(180deg); }
+#appMain, #appFooter { transition: margin-left 0.2s ease; }
+
+@media (min-width: 768px) {
+    #appMain, #appFooter { margin-left: 15rem; }
+    #appMain.rail, #appFooter.rail { margin-left: 4.5rem; }
+}
+
+@media (max-width: 767px) {
+    #appSidebar, #appSidebar.collapsed { width: min(15rem, 85vw); }
+    #appHeader {
+        height: calc(3rem + env(safe-area-inset-top, 0px));
+        padding-top: env(safe-area-inset-top, 0px);
+        box-sizing: border-box;
+    }
+    #appSidebar {
+        top: calc(3rem + env(safe-area-inset-top, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+}
