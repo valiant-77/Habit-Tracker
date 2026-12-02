@@ -1,18 +1,22 @@
 const express = require('express');
 const Task = require('../models/Task');
 const { authenticate } = require('../middleware/auth');
+const { resolveOwnedSchedule, sendRouteError } = require('../utils/scheduleHelpers');
 
 const router = express.Router();
 
 router.get('/', authenticate, async (req, res) => {
-    const { startDate, endDate } = req.query;
+    const { startDate, endDate, scheduleId } = req.query;
 
     if (!startDate || !endDate) {
         return res.status(400).json({ error: 'Start date and end date are required' });
     }
 
     try {
-        const tasks = await Task.find({ user: req.user._id });
+        const schedule = await resolveOwnedSchedule(req.user._id, scheduleId, {
+            fallbackToFirst: true,
+        });
+        const tasks = await Task.find({ user: req.user._id, schedule: schedule._id });
         const completionRates = {};
 
         const start = new Date(startDate);
@@ -40,8 +44,7 @@ router.get('/', authenticate, async (req, res) => {
 
         res.json(completionRates);
     } catch (err) {
-        console.error('Error fetching completion rates:', err);
-        res.status(500).json({ error: 'Failed to fetch completion rates' });
+        sendRouteError(res, err, 'Failed to fetch completion rates');
     }
 });
 

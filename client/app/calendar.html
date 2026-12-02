@@ -85,8 +85,15 @@
 
         <!-- Calendar Content -->
         <div class="max-w-5xl mx-auto px-4 py-8 w-full">
-            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-3 sm:p-6 md:p-8">
-                <div class="flex items-center justify-center gap-2 sm:gap-4 mb-4 sm:mb-6">
+            <div class="relative bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-3 sm:p-6 md:p-8">
+                <div class="absolute top-3 right-3 sm:top-4 sm:right-4 z-10">
+                    <button type="button" id="calendarScheduleChip" class="inline-flex items-center gap-1 max-w-[9.5rem] sm:max-w-[11rem] min-h-[36px] text-sm font-medium rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-800 dark:text-gray-100 px-2.5 py-1.5 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="calendarScheduleChipLabel" class="truncate">Schedule</span>
+                        <svg class="w-4 h-4 shrink-0 text-gray-500 dark:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                    </button>
+                    <div id="calendarScheduleMenu" class="hidden absolute right-0 mt-1 w-44 max-h-64 overflow-y-auto rounded-lg bg-white dark:bg-slate-700 shadow-lg border border-gray-100 dark:border-slate-600 py-1" role="listbox"></div>
+                </div>
+                <div class="flex items-center justify-center gap-2 sm:gap-4 mb-4 sm:mb-6 px-12 sm:px-16">
                     <button id="prevMonth" class="w-10 h-10 md:w-11 md:h-11 shrink-0 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full hover:bg-blue-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-blue-600 transition-all">&larr;</button>
                     <h1 id="currentMonthYear" class="text-lg sm:text-3xl font-bold text-center text-gray-900 dark:text-gray-100 min-w-0 sm:min-w-[14rem]">February 2025</h1>
                     <button id="nextMonth" class="w-10 h-10 md:w-11 md:h-11 shrink-0 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full hover:bg-blue-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-blue-600 transition-all">&rarr;</button>
@@ -129,6 +136,7 @@
 
     <!-- JavaScript for Dynamic Calendar and Checklist -->
     <script src="/js/api.js"></script>
+    <script src="/js/schedules.js"></script>
     <script src="/js/sidebar.js"></script>
     <script>
         let currentDate = new Date();
@@ -139,7 +147,12 @@
         const closeModal = document.getElementById("closeModal");
         const modalTitle = document.getElementById("modalTitle");
         const checklistList = document.getElementById("checklistList");
+        const calendarScheduleChip = document.getElementById("calendarScheduleChip");
+        const calendarScheduleChipLabel = document.getElementById("calendarScheduleChipLabel");
+        const calendarScheduleMenu = document.getElementById("calendarScheduleMenu");
         let calendarTasks = [];
+        let schedules = [];
+        let activeScheduleId = null;
 
         function escapeHtml(value) {
             return String(value)
@@ -293,9 +306,7 @@
             checklistList.innerHTML = "";
 
             try {
-                if (!calendarTasks.length) {
-                    await loadCalendarTasks();
-                }
+                await loadCalendarTasks();
 
                 const tasks = [...calendarTasks];
                 const hasOrder = tasks.some((t) => typeof t.order === 'number');
@@ -358,8 +369,60 @@
             modalOverlay.style.display = "flex";
         }
 
+        function closeCalendarScheduleMenu() {
+            if (!calendarScheduleMenu) return;
+            calendarScheduleMenu.classList.add('hidden');
+            if (calendarScheduleChip) calendarScheduleChip.setAttribute('aria-expanded', 'false');
+        }
+
+        function renderCalendarScheduleChip() {
+            const active = schedules.find((schedule) => String(schedule._id) === String(activeScheduleId)) || schedules[0];
+            if (calendarScheduleChipLabel) {
+                calendarScheduleChipLabel.textContent = active ? active.name : 'Schedule';
+            }
+            if (!calendarScheduleMenu) return;
+            calendarScheduleMenu.innerHTML = '';
+            schedules.forEach((schedule) => {
+                const isActive = String(schedule._id) === String(activeScheduleId);
+                const option = document.createElement('button');
+                option.type = 'button';
+                option.role = 'option';
+                option.className = isActive
+                    ? 'w-full text-left px-3 py-2 text-sm font-medium text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-slate-600'
+                    : 'w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-slate-600';
+                option.textContent = schedule.name;
+                option.addEventListener('click', async function (event) {
+                    event.stopPropagation();
+                    closeCalendarScheduleMenu();
+                    if (isActive) return;
+                    try {
+                        const next = resolveActiveSchedule(schedules, schedule._id);
+                        activeScheduleId = next ? String(next._id) : String(schedule._id);
+                        renderCalendarScheduleChip();
+                        await loadCalendarTasks();
+                        renderCalendar();
+                    } catch (err) {
+                        console.error('Error switching schedule:', err);
+                        showMessage('Failed to load schedule. Please try again.');
+                    }
+                });
+                calendarScheduleMenu.appendChild(option);
+            });
+        }
+
+        async function refreshCalendarSchedules() {
+            schedules = await loadUserSchedules();
+            const active = resolveActiveSchedule(schedules);
+            activeScheduleId = active ? String(active._id) : null;
+            renderCalendarScheduleChip();
+            return active;
+        }
+
         async function loadCalendarTasks() {
-            const response = await api('/api/tasks');
+            if (!activeScheduleId) {
+                await refreshCalendarSchedules();
+            }
+            const response = await api(withScheduleId('/api/tasks', activeScheduleId));
             if (!response.ok) throw new Error('Failed to fetch tasks');
             calendarTasks = await response.json();
         }
@@ -386,19 +449,37 @@
             }
         }
 
-        // Close Modal
-        closeModal.addEventListener("click", () => {
-            modalOverlay.style.display = "none"; 
-        });
+        function closeChecklistModal() {
+            modalOverlay.style.display = "none";
+            renderCalendar();
+        }
 
-        // Close modal when clicking outside
+        closeModal.addEventListener("click", closeChecklistModal);
+
         modalOverlay.addEventListener("click", (e) => {
             if (e.target === modalOverlay) {
-                modalOverlay.style.display = "none"; 
+                closeChecklistModal();
             }
         });
 
-        // Event listeners for previous/next month buttons
+        if (calendarScheduleChip) {
+            calendarScheduleChip.addEventListener('click', function (event) {
+                event.stopPropagation();
+                const open = calendarScheduleMenu.classList.toggle('hidden') === false;
+                calendarScheduleChip.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+        }
+
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest('#calendarScheduleChip') && !event.target.closest('#calendarScheduleMenu')) {
+                closeCalendarScheduleMenu();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') closeCalendarScheduleMenu();
+        });
+
         document.getElementById('prevMonth').addEventListener('click', () => {
             currentDate.setMonth(currentDate.getMonth() - 1);
             renderCalendar();
@@ -411,7 +492,8 @@
 
         window.addEventListener('resize', renderCalendar);
 
-        loadCalendarTasks()
+        refreshCalendarSchedules()
+            .then(() => loadCalendarTasks())
             .then(() => renderCalendar())
             .catch((err) => {
                 console.error('Error loading tasks:', err);

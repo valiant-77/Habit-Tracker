@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const Task = require('../models/Task');
 const { authenticate } = require('../middleware/auth');
+const { resolveOwnedSchedule, sendRouteError } = require('../utils/scheduleHelpers');
 
 const router = express.Router();
 
@@ -18,37 +19,40 @@ function sortTasksByOrderThenTime(tasks) {
 }
 
 async function reorderUserTasks(req, res) {
-    const { orderedIds } = req.body;
+    const { orderedIds, scheduleId } = req.body;
 
     if (!Array.isArray(orderedIds)) {
         return res.status(400).json({ error: 'orderedIds must be an array of task ids' });
     }
 
     try {
+        const schedule = await resolveOwnedSchedule(req.user._id, scheduleId);
         const ids = [...new Set(orderedIds.map((id) => String(id || '')).filter(Boolean))];
 
         for (let index = 0; index < ids.length; index++) {
             const id = ids[index];
             if (!mongoose.Types.ObjectId.isValid(id)) continue;
             await Task.updateOne(
-                { _id: id, user: req.user._id },
+                { _id: id, user: req.user._id, schedule: schedule._id },
                 { $set: { order: index } }
             );
         }
 
         res.json({ message: 'Task order updated' });
     } catch (err) {
-        console.error('Error updating task order:', err);
-        res.status(500).json({ error: 'Failed to update task order' });
+        sendRouteError(res, err, 'Failed to update task order');
     }
 }
 
 router.get('/', authenticate, async (req, res) => {
     try {
-        const tasks = await Task.find({ user: req.user._id });
+        const schedule = await resolveOwnedSchedule(req.user._id, req.query.scheduleId, {
+            fallbackToFirst: true,
+        });
+        const tasks = await Task.find({ user: req.user._id, schedule: schedule._id });
         res.json(sortTasksByOrderThenTime(tasks));
     } catch (err) {
-        res.status(500).json({ error: 'Failed to fetch tasks' });
+        sendRouteError(res, err, 'Failed to fetch tasks');
     }
 });
 
@@ -56,35 +60,38 @@ router.post('/reorder', authenticate, reorderUserTasks);
 router.patch('/reorder', authenticate, reorderUserTasks);
 
 router.post('/', authenticate, async (req, res) => {
-    const { name, time, endTime } = req.body;
+    const { name, time, endTime, scheduleId } = req.body;
 
     if (!name || !time) {
         return res.status(400).json({ error: 'Task name and time are required' });
     }
 
     try {
+        const schedule = await resolveOwnedSchedule(req.user._id, scheduleId);
+
         const taskData = {
             name,
             time,
             user: req.user._id,
+            schedule: schedule._id,
         };
 
         if (endTime) {
             taskData.endTime = endTime;
         }
 
-        const existing = await Task.find({ user: req.user._id });
-        const hasOrder = existing.some((t) => typeof t.order === 'number');
-        if (hasOrder) {
-            const maxOrder = Math.max(...existing.map((t) => (typeof t.order === 'number' ? t.order : -1)));
-            taskData.order = maxOrder + 1;
-        }
+        const existing = await Task.find({ user: req.user._id, schedule: schedule._id });
+        const maxOrder = existing.reduce((max, task) => {
+            const order = typeof task.order === 'number' ? task.order : -1;
+            return order > max ? order : max;
+        }, -1);
+        taskData.order = maxOrder + 1;
 
         const newTask = new Task(taskData);
         await newTask.save();
         res.status(201).json(newTask);
     } catch (err) {
-        res.status(500).json({ error: 'Failed to save task' });
+        sendRouteError(res, err, 'Failed to save task');
     }
 });
 
@@ -144,10 +151,13 @@ router.delete('/:id', authenticate, async (req, res) => {
 
 router.delete('/', authenticate, async (req, res) => {
     try {
-        await Task.deleteMany({ user: req.user._id });
+        const schedule = await resolveOwnedSchedule(req.user._id, req.query.scheduleId, {
+            fallbackToFirst: true,
+        });
+        await Task.deleteMany({ user: req.user._id, schedule: schedule._id });
         res.json({ message: 'All tasks deleted successfully. Schedule has been reset.' });
     } catch (err) {
-        res.status(500).json({ error: 'Failed to delete all tasks' });
+        sendRouteError(res, err, 'Failed to delete all tasks');
     }
 });
 

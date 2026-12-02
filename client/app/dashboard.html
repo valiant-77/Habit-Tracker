@@ -118,9 +118,15 @@
                         <h2 class="text-lg md:text-xl font-bold text-gray-900 dark:text-gray-100">Today's tasks</h2>
                         <p id="todayDateLabel" class="text-sm text-gray-500 dark:text-gray-400"></p>
                     </div>
-                    <div class="flex flex-wrap gap-2">
-                        <a href="/app/schedule.html" class="inline-flex items-center text-sm px-3 py-2 rounded-lg border border-gray-200 dark:border-slate-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-slate-700 touch-manipulation">Edit schedule</a>
-                        <a href="/app/calendar.html" class="inline-flex items-center text-sm px-3 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 touch-manipulation">View calendar</a>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+                        <div class="w-full sm:w-auto sm:min-w-[9rem] sm:max-w-[11rem]">
+                            <label for="dashboardScheduleSelect" class="sr-only">Schedule</label>
+                            <select id="dashboardScheduleSelect" class="schedule-select w-full text-sm rounded-lg border border-gray-300 dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"></select>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <a href="/app/schedule.html" class="inline-flex items-center text-sm px-3 py-2 rounded-lg border border-gray-200 dark:border-slate-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-slate-700 touch-manipulation">Edit schedule</a>
+                            <a href="/app/calendar.html" class="inline-flex items-center text-sm px-3 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 touch-manipulation">View calendar</a>
+                        </div>
                     </div>
                 </div>
                 <div id="todayTasksEmpty" class="hidden text-center py-10 text-gray-600 dark:text-gray-400">
@@ -152,6 +158,7 @@
     </div>
 
     <script src="/js/api.js"></script>
+    <script src="/js/schedules.js"></script>
     <script src="/js/sidebar.js"></script>
     <script>
         async function fetchUserData() {
@@ -173,9 +180,6 @@
                 document.getElementById('loading').classList.add('hidden');
             }
         }
-
-        fetchUserData();
-        loadDashboard();
 
         const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
         let dashboardTasks = [];
@@ -365,18 +369,32 @@
             }
         }
 
+        let dashboardSchedules = [];
+        let ignoreDashboardScheduleChange = false;
+        let dashboardLoadToken = 0;
+
         async function loadDashboard() {
+            const loadToken = ++dashboardLoadToken;
             try {
                 const today = new Date();
                 const monday = getMonday(today);
                 const sunday = new Date(monday);
                 sunday.setDate(monday.getDate() + 6);
 
+                dashboardSchedules = await loadUserSchedules();
+                const active = resolveActiveSchedule(dashboardSchedules);
+                const scheduleId = active ? String(active._id) : null;
+
+                ignoreDashboardScheduleChange = true;
+                fillScheduleSelect(document.getElementById('dashboardScheduleSelect'), dashboardSchedules, scheduleId);
+                ignoreDashboardScheduleChange = false;
+
                 const [tasksResponse, ratesResponse] = await Promise.all([
-                    api('/api/tasks'),
-                    api(`/api/completion-rates?startDate=${formatForAPI(monday)}&endDate=${formatForAPI(sunday)}`),
+                    api(withScheduleId('/api/tasks', scheduleId)),
+                    api(withScheduleId(`/api/completion-rates?startDate=${formatForAPI(monday)}&endDate=${formatForAPI(sunday)}`, scheduleId)),
                 ]);
 
+                if (loadToken !== dashboardLoadToken) return;
                 if (!tasksResponse.ok) throw new Error('Failed to fetch tasks');
                 dashboardTasks = await tasksResponse.json();
                 weekRates = ratesResponse.ok ? await ratesResponse.json() : {};
@@ -385,6 +403,7 @@
                 renderTodayTasks();
                 renderWeekBars();
             } catch (err) {
+                if (loadToken !== dashboardLoadToken) return;
                 console.error('Error loading dashboard:', err);
                 ['statScheduled', 'statCompletedToday', 'statTodayPct', 'statWeeklyAvg', 'statWeeklyPct'].forEach((id) => {
                     document.getElementById(id).textContent = '—';
@@ -393,6 +412,18 @@
                 document.getElementById('todayTasksEmpty').textContent = 'Could not load today\'s tasks.';
             }
         }
+
+        const dashboardScheduleSelect = document.getElementById('dashboardScheduleSelect');
+        if (dashboardScheduleSelect) {
+            dashboardScheduleSelect.addEventListener('change', function () {
+                if (ignoreDashboardScheduleChange) return;
+                resolveActiveSchedule(dashboardSchedules, dashboardScheduleSelect.value);
+                loadDashboard();
+            });
+        }
+
+        fetchUserData();
+        loadDashboard();
     </script>
 </body>
 </html>

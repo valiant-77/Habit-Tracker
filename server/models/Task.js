@@ -7,6 +7,7 @@ const taskSchema = new mongoose.Schema({
     order: { type: Number, required: false },
     completed: { type: Map, of: Boolean, default: {} },
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    schedule: { type: mongoose.Schema.Types.ObjectId, ref: 'Schedule' },
 });
 
 module.exports = mongoose.model('Task', taskSchema);

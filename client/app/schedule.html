@@ -30,6 +30,10 @@
       #taskList .task-card.dragging {
         opacity: 0.5;
       }
+
+      .schedule-card-menu {
+        z-index: 20;
+      }
     </style>
   </head>
   <body class="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-100 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 min-h-screen flex flex-col">
@@ -104,15 +108,29 @@
 
     <!-- Schedule Content -->
     <div class="mx-auto max-w-4xl px-3 sm:px-4 py-6 md:py-8 w-full min-w-0">
-      <div class="text-center mb-5 md:mb-6">
-        <h1 class="text-lg sm:text-2xl md:text-3xl font-bold text-gray-900 dark:text-gray-100">Your Schedule</h1>
-        <p class="text-gray-500 dark:text-gray-400 mt-1 text-sm md:text-base">Plan your tasks and keep your day on track.</p>
+      <div id="scheduleHubView">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 md:mb-6">
+          <div class="min-w-0">
+            <h1 class="text-lg sm:text-2xl md:text-3xl font-bold text-gray-900 dark:text-gray-100">Your Schedules</h1>
+            <p class="text-gray-500 dark:text-gray-400 mt-1 text-sm md:text-base">Open a schedule to add and organize tasks.</p>
+          </div>
+          <button type="button" id="newScheduleButton" onclick="openNewScheduleModal()" class="w-full sm:w-auto min-h-[44px] rounded-lg border border-dashed border-blue-400 dark:border-blue-500 px-4 py-2 text-sm font-medium text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/60 transition-colors">+ New schedule</button>
+        </div>
+        <div id="scheduleCardList" class="grid gap-3 sm:gap-4"></div>
       </div>
 
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-        <p id="scheduleMeta" class="hidden sm:block text-sm text-gray-500 dark:text-gray-400">Loading…</p>
-        <button onclick="openAddTaskModal()" class="w-full sm:w-auto mt-6 sm:mt-0 min-h-[44px] rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 px-4 py-2 text-white shadow-sm hover:from-blue-700 hover:to-purple-700 transition-all">+ Add Task</button>
-      </div>
+      <div id="scheduleDetailView" class="hidden">
+        <button type="button" id="backToScheduleList" onclick="showScheduleHub()" class="mb-4 inline-flex items-center gap-1 min-h-[44px] text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+          Back
+        </button>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div class="min-w-0">
+            <h1 id="detailScheduleTitle" class="text-lg sm:text-2xl md:text-3xl font-bold text-gray-900 dark:text-gray-100 truncate">Schedule</h1>
+            <p id="scheduleMeta" class="hidden sm:block text-sm text-gray-500 dark:text-gray-400 mt-1">Loading…</p>
+          </div>
+          <button onclick="openAddTaskModal()" class="w-full sm:w-auto min-h-[44px] rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 px-4 py-2 text-white shadow-sm hover:from-blue-700 hover:to-purple-700 transition-all">+ Add Task</button>
+        </div>
 
       <div id="emptyScheduleState" class="hidden rounded-2xl bg-white dark:bg-slate-800 p-6 md:p-10 text-center shadow-lg">
         <div class="mx-auto mb-3 w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-950 flex items-center justify-center">
@@ -134,7 +152,8 @@
       </div>
 
       <div id="deleteScheduleWrap" class="mt-4 text-center hidden">
-        <button id="deleteScheduleButton" class="text-sm text-red-600 dark:text-red-400 hover:text-red-700 hover:underline">Delete entire schedule</button>
+        <button id="deleteScheduleButton" class="text-sm text-red-600 dark:text-red-400 hover:text-red-700 hover:underline">Delete all tasks</button>
+      </div>
       </div>
     </div>
 
@@ -233,6 +252,39 @@
     </div>
   </div>
 </div>
+
+<!-- New / Rename Schedule Modal -->
+<div id="scheduleNameModal" class="fixed inset-0 hidden items-center justify-center bg-black/50 p-6 sm:p-4 modal-overlay">
+  <div class="rounded-2xl bg-white dark:bg-slate-800 p-3 sm:p-6 shadow-xl w-full max-w-sm sm:max-w-md max-h-[90vh] overflow-y-auto">
+    <h2 id="scheduleNameModalTitle" class="mb-4 text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100">New schedule</h2>
+    <input
+      type="text"
+      id="scheduleNameInput"
+      placeholder="Schedule name"
+      maxlength="60"
+      autocomplete="off"
+      class="mb-4 w-full min-h-[44px] text-base rounded-lg border border-gray-300 dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+      onkeydown="handleScheduleNameEnter(event)"
+    />
+    <div class="flex justify-end">
+      <button
+        type="button"
+        onclick="closeScheduleNameModal()"
+        class="mr-2 rounded-lg bg-gray-100 dark:bg-slate-700 px-4 py-2 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        id="scheduleNameSaveButton"
+        onclick="saveScheduleName()"
+        class="rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 px-4 py-2 text-white hover:from-blue-700 hover:to-purple-700 shadow-sm transition-all"
+      >
+        Save
+      </button>
+    </div>
+  </div>
+</div>
     
     <!-- Footer -->
     <footer id="appFooter" class="bg-white/60 dark:bg-slate-900/60 border-t border-gray-200 dark:border-slate-700 py-2.5 md:py-5 mt-auto pb-[max(0.625rem,env(safe-area-inset-bottom))]">
@@ -243,6 +295,7 @@
     </div>
 
     <script src="/js/api.js"></script>
+    <script src="/js/schedules.js"></script>
     <script src="/js/sidebar.js"></script>
     <script>
       function showMessage(message) {
@@ -296,6 +349,297 @@
             if (onNo) onNo();
           }
         };
+      }
+
+      let schedules = [];
+      let activeScheduleId = null;
+      let scheduleNameModalMode = 'create';
+      let scheduleNameTargetId = null;
+      let viewingDetail = false;
+
+      function getActiveSchedule() {
+        return schedules.find((schedule) => String(schedule._id) === String(activeScheduleId)) || null;
+      }
+
+      function getScheduleById(scheduleId) {
+        return schedules.find((schedule) => String(schedule._id) === String(scheduleId)) || null;
+      }
+
+      function getQueryScheduleId() {
+        try {
+          return new URLSearchParams(window.location.search).get('id');
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function setQueryScheduleId(id) {
+        const url = new URL(window.location.href);
+        if (id) {
+          url.searchParams.set('id', id);
+        } else {
+          url.searchParams.delete('id');
+        }
+        history.replaceState({}, '', url.pathname + url.search + url.hash);
+      }
+
+      async function readApiError(response, fallback) {
+        try {
+          const data = await response.json();
+          return data.error || fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function closeScheduleMenus() {
+        document.querySelectorAll('.schedule-card-menu').forEach((menu) => menu.classList.add('hidden'));
+      }
+
+      async function fetchTaskCount(scheduleId) {
+        try {
+          const response = await api('/api/tasks?scheduleId=' + encodeURIComponent(scheduleId));
+          if (!response.ok) return 0;
+          const tasks = await response.json();
+          return Array.isArray(tasks) ? tasks.length : 0;
+        } catch (err) {
+          return 0;
+        }
+      }
+
+      async function renderScheduleCards() {
+        const list = document.getElementById('scheduleCardList');
+        if (!list) return;
+        list.innerHTML = '';
+
+        const newButton = document.getElementById('newScheduleButton');
+        if (newButton) {
+          const atLimit = schedules.length >= MAX_SCHEDULES;
+          newButton.classList.toggle('hidden', atLimit);
+          newButton.disabled = atLimit;
+        }
+
+        const counts = await Promise.all(schedules.map((schedule) => fetchTaskCount(schedule._id)));
+        const canDelete = schedules.length > 1;
+
+        schedules.forEach((schedule, index) => {
+          const count = counts[index] || 0;
+          const card = document.createElement('div');
+          card.className = 'relative rounded-2xl bg-white dark:bg-slate-800 shadow-lg hover:shadow-xl transition-shadow p-4 sm:p-5 flex items-center gap-3';
+
+          const body = document.createElement('button');
+          body.type = 'button';
+          body.className = 'min-w-0 flex-1 text-left min-h-[44px]';
+          const nameEl = document.createElement('p');
+          nameEl.className = 'text-lg font-semibold text-gray-900 dark:text-gray-100 truncate';
+          nameEl.textContent = schedule.name;
+          const countEl = document.createElement('p');
+          countEl.className = 'text-sm text-gray-500 dark:text-gray-400 mt-0.5';
+          countEl.textContent = count === 1 ? '1 task' : count + ' tasks';
+          body.appendChild(nameEl);
+          body.appendChild(countEl);
+          body.addEventListener('click', function () {
+            openScheduleDetail(schedule._id);
+          });
+
+          const menuWrap = document.createElement('div');
+          menuWrap.className = 'relative shrink-0';
+
+          const menuButton = document.createElement('button');
+          menuButton.type = 'button';
+          menuButton.className = 'p-2 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-gray-500 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700';
+          menuButton.setAttribute('aria-label', 'Schedule actions');
+          menuButton.innerHTML = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4z"/></svg>';
+          menuButton.addEventListener('click', function (event) {
+            event.stopPropagation();
+            const menu = menuWrap.querySelector('.schedule-card-menu');
+            const wasHidden = menu.classList.contains('hidden');
+            closeScheduleMenus();
+            if (wasHidden) menu.classList.remove('hidden');
+          });
+
+          const menu = document.createElement('div');
+          menu.className = 'schedule-card-menu hidden absolute right-0 top-11 w-44 rounded-lg bg-white dark:bg-slate-700 shadow-lg border border-gray-100 dark:border-slate-600 py-1';
+
+          const renameBtn = document.createElement('button');
+          renameBtn.type = 'button';
+          renameBtn.className = 'w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-slate-600';
+          renameBtn.textContent = 'Rename';
+          renameBtn.addEventListener('click', function (event) {
+            event.stopPropagation();
+            closeScheduleMenus();
+            openRenameScheduleModal(schedule._id);
+          });
+          menu.appendChild(renameBtn);
+
+          if (canDelete) {
+            const deleteBtn = document.createElement('button');
+            deleteBtn.type = 'button';
+            deleteBtn.className = 'w-full text-left px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-slate-600';
+            deleteBtn.textContent = 'Delete this schedule';
+            deleteBtn.addEventListener('click', function (event) {
+              event.stopPropagation();
+              closeScheduleMenus();
+              deleteNamedSchedule(schedule._id);
+            });
+            menu.appendChild(deleteBtn);
+          }
+
+          menuWrap.appendChild(menuButton);
+          menuWrap.appendChild(menu);
+          card.appendChild(body);
+          card.appendChild(menuWrap);
+          list.appendChild(card);
+        });
+      }
+
+      async function showScheduleHub() {
+        viewingDetail = false;
+        document.getElementById('scheduleHubView').classList.remove('hidden');
+        document.getElementById('scheduleDetailView').classList.add('hidden');
+        setQueryScheduleId(null);
+        closeScheduleMenus();
+        await renderScheduleCards();
+      }
+
+      async function openScheduleDetail(scheduleId) {
+        const match = getScheduleById(scheduleId);
+        if (!match) {
+          await showScheduleHub();
+          return;
+        }
+        viewingDetail = true;
+        activeScheduleId = String(match._id);
+        setActiveScheduleId(activeScheduleId);
+        setQueryScheduleId(activeScheduleId);
+        document.getElementById('scheduleHubView').classList.add('hidden');
+        document.getElementById('scheduleDetailView').classList.remove('hidden');
+        document.getElementById('detailScheduleTitle').textContent = match.name;
+        closeScheduleMenus();
+        await fetchAndRenderSchedule();
+      }
+
+      async function loadSchedulesList() {
+        schedules = await loadUserSchedules();
+      }
+
+      function openNewScheduleModal() {
+        if (schedules.length >= MAX_SCHEDULES) return;
+        scheduleNameModalMode = 'create';
+        scheduleNameTargetId = null;
+        document.getElementById('scheduleNameModalTitle').textContent = 'New schedule';
+        document.getElementById('scheduleNameSaveButton').textContent = 'Create';
+        document.getElementById('scheduleNameInput').value = '';
+        clearFieldError('scheduleNameInput');
+        document.getElementById('scheduleNameModal').classList.remove('hidden');
+        document.getElementById('scheduleNameModal').classList.add('flex');
+        document.getElementById('scheduleNameInput').focus();
+      }
+
+      function openRenameScheduleModal(scheduleId) {
+        const target = getScheduleById(scheduleId);
+        if (!target) return;
+        scheduleNameModalMode = 'rename';
+        scheduleNameTargetId = String(target._id);
+        document.getElementById('scheduleNameModalTitle').textContent = 'Rename schedule';
+        document.getElementById('scheduleNameSaveButton').textContent = 'Save';
+        document.getElementById('scheduleNameInput').value = target.name || '';
+        clearFieldError('scheduleNameInput');
+        document.getElementById('scheduleNameModal').classList.remove('hidden');
+        document.getElementById('scheduleNameModal').classList.add('flex');
+        document.getElementById('scheduleNameInput').focus();
+        document.getElementById('scheduleNameInput').select();
+      }
+
+      function closeScheduleNameModal() {
+        document.getElementById('scheduleNameModal').classList.add('hidden');
+        document.getElementById('scheduleNameModal').classList.remove('flex');
+        document.getElementById('scheduleNameInput').value = '';
+        clearFieldError('scheduleNameInput');
+      }
+
+      function handleScheduleNameEnter(event) {
+        if (event.key === 'Enter') {
+          saveScheduleName();
+        }
+      }
+
+      async function saveScheduleName() {
+        const name = document.getElementById('scheduleNameInput').value.trim();
+        clearFieldError('scheduleNameInput');
+        if (!name) {
+          markFieldError('scheduleNameInput');
+          showMessage('Please enter a schedule name.');
+          return;
+        }
+
+        try {
+          if (scheduleNameModalMode === 'create') {
+            const response = await api('/api/schedules', {
+              method: 'POST',
+              body: JSON.stringify({ name }),
+            });
+            if (!response.ok) {
+              throw new Error(await readApiError(response, 'Failed to create schedule'));
+            }
+            const created = await response.json();
+            closeScheduleNameModal();
+            await loadSchedulesList();
+            await openScheduleDetail(created._id);
+          } else {
+            const target = getScheduleById(scheduleNameTargetId);
+            if (!target) return;
+            const response = await api(`/api/schedules/${target._id}`, {
+              method: 'PUT',
+              body: JSON.stringify({ name }),
+            });
+            if (!response.ok) {
+              throw new Error(await readApiError(response, 'Failed to rename schedule'));
+            }
+            closeScheduleNameModal();
+            await loadSchedulesList();
+            if (viewingDetail && String(activeScheduleId) === String(target._id)) {
+              await openScheduleDetail(target._id);
+            } else {
+              await showScheduleHub();
+            }
+          }
+        } catch (err) {
+          console.error('Error saving schedule name:', err);
+          showMessage(err.message || 'Failed to save schedule. Please try again.');
+        }
+      }
+
+      function deleteNamedSchedule(scheduleId) {
+        const target = getScheduleById(scheduleId);
+        if (!target || schedules.length <= 1) return;
+
+        showConfirm(
+          'This will delete this schedule and all of its tasks. Are you sure you want to continue?',
+          async function () {
+            try {
+              const response = await api(`/api/schedules/${target._id}`, {
+                method: 'DELETE',
+              });
+              if (!response.ok) {
+                throw new Error(await readApiError(response, 'Failed to delete schedule'));
+              }
+              await loadSchedulesList();
+              if (String(activeScheduleId) === String(target._id)) {
+                activeScheduleId = null;
+                const first = schedules[0];
+                if (first) setActiveScheduleId(first._id);
+              }
+              await showScheduleHub();
+              showMessage('Schedule deleted.');
+            } catch (err) {
+              console.error('Error deleting schedule:', err);
+              showMessage(err.message || 'Failed to delete schedule. Please try again.');
+            }
+          },
+          function () {},
+          'Delete'
+        );
       }
     
       // Helper function to format time in AM/PM
@@ -434,16 +778,18 @@
           .map((row) => String(row.dataset.taskId || ''))
           .filter((id) => id && id !== '[object Object]');
         if (orderedIds.length < 2) return;
+        if (!activeScheduleId) return;
         try {
+          const reorderBody = JSON.stringify({ orderedIds, scheduleId: activeScheduleId });
           let response = await api('/api/tasks/reorder', {
             method: 'POST',
-            body: JSON.stringify({ orderedIds }),
+            body: reorderBody,
           });
 
           if (!response.ok) {
             response = await api('/api/tasks/reorder', {
               method: 'PATCH',
-              body: JSON.stringify({ orderedIds }),
+              body: reorderBody,
             });
           }
 
@@ -475,10 +821,12 @@
         }
       }
 
-      // Function to fetch and render the schedule
       async function fetchAndRenderSchedule() {
         try {
-          const response = await api('/api/tasks');
+          if (!activeScheduleId) {
+            throw new Error('No schedule available');
+          }
+          const response = await api(`/api/tasks?scheduleId=${encodeURIComponent(activeScheduleId)}`);
           if (!response.ok) {
             throw new Error('Failed to fetch tasks');
           }
@@ -488,6 +836,9 @@
           const tableWrap = document.getElementById('scheduleTableWrap');
           const deleteWrap = document.getElementById('deleteScheduleWrap');
           const meta = document.getElementById('scheduleMeta');
+          const title = document.getElementById('detailScheduleTitle');
+          const active = getActiveSchedule();
+          if (title && active) title.textContent = active.name;
           taskList.innerHTML = "";
 
           if (!tasks.length) {
@@ -538,9 +889,27 @@
           showMessage('Failed to load schedule. Please try again.');
         }
       }
-    
-      // Fetch and render the schedule when the page loads
-      document.addEventListener('DOMContentLoaded', fetchAndRenderSchedule);
+
+      document.addEventListener('DOMContentLoaded', async function () {
+        try {
+          await loadSchedulesList();
+          const queryId = getQueryScheduleId();
+          if (queryId && getScheduleById(queryId)) {
+            await openScheduleDetail(queryId);
+          } else {
+            await showScheduleHub();
+          }
+        } catch (err) {
+          console.error('Error loading schedules:', err);
+          showMessage('Failed to load schedules. Please try again.');
+        }
+      });
+
+      document.addEventListener('click', function (event) {
+        if (!event.target.closest('.schedule-card-menu') && !event.target.closest('[aria-label="Schedule actions"]')) {
+          closeScheduleMenus();
+        }
+      });
     
       // Function to open the Add Task Modal
       function openAddTaskModal() {
@@ -582,7 +951,6 @@
         document.getElementById(id).classList.remove('border-red-500', 'ring-2', 'ring-red-200');
       }
 
-      // Close any open modal on Escape
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
         if (!document.getElementById('addTaskModal').classList.contains('hidden')) {
@@ -591,6 +959,10 @@
         if (!document.getElementById('editTaskModal').classList.contains('hidden')) {
           closeEditTaskModal();
         }
+        if (!document.getElementById('scheduleNameModal').classList.contains('hidden')) {
+          closeScheduleNameModal();
+        }
+        closeScheduleMenus();
       });
     
       // Function to add a new task
@@ -604,11 +976,17 @@
 
         if (taskName && taskTime) {
           try {
-            const taskData = { 
-              name: taskName, 
-              time: taskTime
+            if (!activeScheduleId) {
+              showMessage('No schedule selected.');
+              return;
+            }
+
+            const taskData = {
+              name: taskName,
+              time: taskTime,
+              scheduleId: activeScheduleId
             };
-            
+
             // Only add endTime if it's provided
             if (taskEndTime) {
               taskData.endTime = taskEndTime;
@@ -734,16 +1112,19 @@
       // Function to delete the entire schedule
       async function deleteSchedule() {
         showConfirm("⚠️ Warning: This will delete your entire schedule and reset all progress. Are you sure you want to continue?", 
-          async function() { // Yes callback
+          async function() {
             try {
-              const response = await api('/api/tasks', {
+              if (!activeScheduleId) {
+                throw new Error('No schedule selected');
+              }
+              const response = await api(`/api/tasks?scheduleId=${encodeURIComponent(activeScheduleId)}`, {
                 method: 'DELETE',
               });
-    
+
               if (!response.ok) {
                 throw new Error('Failed to delete schedule');
               }
-    
+
               await fetchAndRenderSchedule();
               showMessage('Schedule deleted successfully! All progress has been reset.');
             } catch (err) {
@@ -751,9 +1132,7 @@
               showMessage('Failed to delete schedule. Please try again.');
             }
           },
-          function() { 
-            // No callback - do nothing
-          },
+          function() {},
           'Delete Schedule'
         );
       }

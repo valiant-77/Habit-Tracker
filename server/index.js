@@ -4,8 +4,10 @@ const express = require('express');
 const mongoose = require('mongoose');
 
 const authRoutes = require('./routes/auth');
+const scheduleRoutes = require('./routes/schedules');
 const taskRoutes = require('./routes/tasks');
 const completionRoutes = require('./routes/completion');
+const { migrateSchedules } = require('./utils/migrateSchedules');
 
 const app = express();
 const PORT = process.env.PORT;
@@ -29,8 +31,6 @@ async function connectToMongoDB() {
     }
 }
 
-connectToMongoDB();
-
 app.use(express.json());
 
 ['dashboard', 'schedule', 'calendar', 'progress'].forEach((page) => {
@@ -42,9 +42,24 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, '../client')));
 
 app.use('/api', authRoutes);
+app.use('/api/schedules', scheduleRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/completion-rates', completionRoutes);
 
-app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
-});
+async function start() {
+    await connectToMongoDB();
+    if (mongoose.connection.readyState === 1) {
+        try {
+            await migrateSchedules();
+            console.log('Schedule migration complete');
+        } catch (err) {
+            console.error('Schedule migration failed:', err);
+        }
+    }
+
+    app.listen(PORT, () => {
+        console.log(`Server is running on http://localhost:${PORT}`);
+    });
+}
+
+start();
