@@ -77,9 +77,9 @@
                 </div>
             </div>
             <div class="flex items-center justify-center gap-4 mb-2">
-                <button id="prevMonth" class="w-10 h-10 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full hover:bg-blue-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-blue-600 transition-all">&larr;</button>
+                <button id="prevMonth" class="w-10 h-10 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full border border-gray-200 dark:border-slate-500 shadow-sm hover:bg-blue-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-blue-600 transition-all">&larr;</button>
                 <h4 id="monthLabel" class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 min-w-[10rem] text-center"></h4>
-                <button id="nextMonth" class="w-10 h-10 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full hover:bg-blue-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-blue-600 transition-all">&rarr;</button>
+                <button id="nextMonth" class="w-10 h-10 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full border border-gray-200 dark:border-slate-500 shadow-sm hover:bg-blue-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-blue-600 transition-all">&rarr;</button>
             </div>
             <p class="text-center mb-4">
                 <span id="monthAvg" class="inline-block px-4 py-2 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-800 dark:text-blue-200 font-semibold text-sm sm:text-base">—</span>
@@ -89,12 +89,36 @@
             </div>
         </div>
 
+        <div class="relative bg-white dark:bg-slate-800 p-5 sm:p-8 rounded-2xl shadow-lg mb-8">
+            <div class="flex flex-col lg:flex-row lg:items-stretch lg:justify-between gap-5 lg:gap-10">
+                <div class="w-full max-w-lg mx-auto lg:mx-0 lg:w-[28rem] shrink-0">
+                    <div class="flex items-center justify-center gap-4 h-10 mb-1">
+                        <button type="button" id="workoutPrevMonth" class="w-10 h-10 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full border border-gray-200 dark:border-slate-500 shadow-sm hover:bg-purple-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-purple-600 transition-all">&larr;</button>
+                        <h4 id="workoutMonthLabel" class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 min-w-[10rem] text-center leading-10"></h4>
+                        <button type="button" id="workoutNextMonth" class="w-10 h-10 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full border border-gray-200 dark:border-slate-500 shadow-sm hover:bg-purple-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-purple-600 transition-all">&rarr;</button>
+                    </div>
+                    <div id="workoutWeekdays" class="grid grid-cols-7 gap-1.5 sm:gap-2 mb-1"></div>
+                    <div id="workoutMonthGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+                    <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mt-3 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+                        <span class="inline-flex items-center gap-2"><span class="w-4 h-4 rounded-md bg-gray-200 dark:bg-slate-700 border border-gray-300 dark:border-slate-600"></span> None</span>
+                        <span class="inline-flex items-center gap-2"><span class="w-4 h-4 rounded-md bg-purple-300 border border-purple-200"></span> Logged</span>
+                    </div>
+                </div>
+                <div class="w-full max-w-lg mx-auto lg:mx-0 lg:ml-auto lg:w-[32rem] shrink-0 flex flex-col">
+                    <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 text-center leading-10 h-10 mb-1">Workout</h2>
+                    <div id="workoutDayPanel" class="h-[20rem] sm:h-[22rem] lg:h-[24rem] rounded-2xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-900/60 p-4 sm:p-5 text-sm text-gray-800 dark:text-gray-100 overflow-y-auto">
+                        <p class="text-gray-500 dark:text-gray-400">Click a day to see that day's exercises.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="bg-white dark:bg-slate-800 p-5 sm:p-8 rounded-2xl shadow-lg">
             <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 text-center mb-3">Yearly Progress Heatmap</h2>
             <div class="flex items-center justify-center gap-4 mb-2">
-                <button id="prevYear" class="w-10 h-10 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full hover:bg-purple-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-purple-600 transition-all">&larr;</button>
+                <button id="prevYear" class="w-10 h-10 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full border border-gray-200 dark:border-slate-500 shadow-sm hover:bg-purple-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-purple-600 transition-all">&larr;</button>
                 <h4 id="yearLabel" class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 min-w-[8rem] text-center"></h4>
-                <button id="nextYear" class="w-10 h-10 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full hover:bg-purple-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-purple-600 transition-all">&rarr;</button>
+                <button id="nextYear" class="w-10 h-10 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full border border-gray-200 dark:border-slate-500 shadow-sm hover:bg-purple-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-purple-600 transition-all">&rarr;</button>
             </div>
             <p class="text-center mb-6">
                 <span id="yearAvg" class="inline-block px-4 py-2 rounded-full bg-purple-50 dark:bg-purple-950 text-purple-800 dark:text-purple-200 font-semibold text-sm sm:text-base">—</span>
@@ -124,6 +148,8 @@
     <script>
         let schedules = [];
         let activeScheduleId = null;
+        let workoutLogsByDate = {};
+        let selectedWorkoutDay = null;
 
         async function fetchCompletionRates(startDate, endDate) {
             try {
@@ -266,6 +292,7 @@
         
         // Set to the first day of the current month
         let currentMonthStart = new Date(currentYear, currentMonth, 1);
+        let workoutMonthStart = new Date(currentYear, currentMonth, 1);
         
         // DOM Elements
         const heatmap = document.getElementById('heatmap');
@@ -276,6 +303,242 @@
         const prevYearButton = document.getElementById('prevYear');
         const nextYearButton = document.getElementById('nextYear');
 
+
+        function escapeHtml(value) {
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function workoutSetCount(log) {
+            if (!log || !Array.isArray(log.entries)) return 0;
+            return log.entries.reduce(function (sum, entry) {
+                return sum + (Array.isArray(entry.sets) ? entry.sets.length : 0);
+            }, 0);
+        }
+
+        function showWorkoutDayPlaceholder() {
+            const panel = document.getElementById('workoutDayPanel');
+            if (!panel) return;
+            panel.textContent = '';
+
+            const wrap = document.createElement('div');
+            wrap.className = 'h-full min-h-[16rem] flex flex-col items-center justify-center text-center px-4 py-6';
+
+            const icon = document.createElement('div');
+            icon.className = 'w-12 h-12 mb-3 rounded-xl border-2 border-dashed border-gray-300 dark:border-slate-600 flex items-center justify-center text-gray-400 dark:text-gray-500';
+            icon.innerHTML = '<svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>';
+            wrap.appendChild(icon);
+
+            const titleEl = document.createElement('p');
+            titleEl.className = 'font-semibold text-gray-800 dark:text-gray-100';
+            titleEl.textContent = 'Select a day';
+            wrap.appendChild(titleEl);
+
+            const hintEl = document.createElement('p');
+            hintEl.className = 'mt-1 text-sm text-gray-500 dark:text-gray-400 max-w-xs';
+            hintEl.textContent = "Click a calendar square to see that day's exercises, sets, and weight.";
+            wrap.appendChild(hintEl);
+
+            panel.appendChild(wrap);
+        }
+
+        function applyWorkoutDaySelection() {
+            document.querySelectorAll('#workoutMonthGrid [data-day]').forEach(function (btn) {
+                const day = Number(btn.getAttribute('data-day'));
+                const setCount = Number(btn.getAttribute('data-sets') || 0);
+                const isToday = btn.getAttribute('data-today') === '1';
+                btn.className = workoutDayCellClass(setCount, isToday, day === selectedWorkoutDay);
+                btn.setAttribute('aria-pressed', day === selectedWorkoutDay ? 'true' : 'false');
+            });
+        }
+
+        function showWorkoutDayPanel(day) {
+            const panel = document.getElementById('workoutDayPanel');
+            if (!panel) return;
+            selectedWorkoutDay = day;
+            applyWorkoutDaySelection();
+
+            const monthStart = workoutMonthStart;
+            const dateObj = new Date(monthStart.getFullYear(), monthStart.getMonth(), day);
+            const dateKey = formatDateKey(dateObj);
+            const log = workoutLogsByDate[dateKey];
+            const title = dateObj.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+            const entries = log && Array.isArray(log.entries) ? log.entries : [];
+            const totalSets = workoutSetCount(log);
+
+            panel.textContent = '';
+
+            const header = document.createElement('div');
+            header.className = 'flex flex-wrap items-start justify-between gap-2 mb-4';
+
+            const heading = document.createElement('div');
+            const titleEl = document.createElement('h3');
+            titleEl.className = 'text-lg font-semibold text-gray-900 dark:text-gray-100';
+            titleEl.textContent = title;
+            heading.appendChild(titleEl);
+            const subtitle = document.createElement('p');
+            subtitle.className = 'text-xs text-gray-500 dark:text-gray-400 mt-0.5';
+            subtitle.textContent = entries.length
+                ? (entries.length + ' exercise' + (entries.length === 1 ? '' : 's') + ' · ' + totalSets + ' set' + (totalSets === 1 ? '' : 's'))
+                : 'No workout logged';
+            heading.appendChild(subtitle);
+            header.appendChild(heading);
+
+            if (entries.length) {
+                const badge = document.createElement('span');
+                badge.className = 'inline-flex items-center rounded-full bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-200 px-2.5 py-1 text-xs font-medium';
+                badge.textContent = 'Logged';
+                header.appendChild(badge);
+            }
+            panel.appendChild(header);
+
+            if (!entries.length) {
+                const empty = document.createElement('div');
+                empty.className = 'rounded-xl border border-dashed border-gray-300 dark:border-slate-600 bg-white/70 dark:bg-slate-800/50 px-4 py-8 text-center';
+                const emptyTitle = document.createElement('p');
+                emptyTitle.className = 'font-medium text-gray-700 dark:text-gray-200';
+                emptyTitle.textContent = 'Rest day';
+                empty.appendChild(emptyTitle);
+                const emptyHint = document.createElement('p');
+                emptyHint.className = 'mt-1 text-sm text-gray-500 dark:text-gray-400';
+                emptyHint.textContent = 'Nothing was logged for this date.';
+                empty.appendChild(emptyHint);
+                panel.appendChild(empty);
+                return;
+            }
+
+            const list = document.createElement('div');
+            list.className = 'space-y-2';
+            entries.forEach(function (entry) {
+                const card = document.createElement('div');
+                card.className = 'rounded-xl border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2';
+
+                const nameEl = document.createElement('p');
+                nameEl.className = 'font-semibold text-gray-900 dark:text-gray-100 mb-1.5';
+                nameEl.textContent = entry.name || 'Exercise';
+                card.appendChild(nameEl);
+
+                const sets = Array.isArray(entry.sets) && entry.sets.length ? entry.sets : [];
+                if (!sets.length) {
+                    const none = document.createElement('p');
+                    none.className = 'text-sm text-gray-500 dark:text-gray-400';
+                    none.textContent = 'No sets recorded.';
+                    card.appendChild(none);
+                } else {
+                    const table = document.createElement('div');
+                    table.className = 'grid grid-cols-3 gap-x-3 gap-y-0.5 text-sm';
+                    ['Set', 'Reps', 'Weight'].forEach(function (label) {
+                        const th = document.createElement('div');
+                        th.className = 'text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500';
+                        th.textContent = label;
+                        table.appendChild(th);
+                    });
+                    sets.forEach(function (set, index) {
+                        const setCell = document.createElement('div');
+                        setCell.className = 'font-medium text-gray-800 dark:text-gray-100';
+                        setCell.textContent = String(index + 1);
+                        table.appendChild(setCell);
+                        const repsCell = document.createElement('div');
+                        repsCell.className = 'text-gray-700 dark:text-gray-200';
+                        repsCell.textContent = set && set.reps != null ? String(set.reps) : '—';
+                        table.appendChild(repsCell);
+                        const weightCell = document.createElement('div');
+                        weightCell.className = 'text-gray-700 dark:text-gray-200';
+                        weightCell.textContent = set && set.weight != null && set.weight !== '' ? String(set.weight) : '—';
+                        table.appendChild(weightCell);
+                    });
+                    card.appendChild(table);
+                }
+                list.appendChild(card);
+            });
+            panel.appendChild(list);
+        }
+
+        function workoutDayCellClass(setCount, isToday, isSelected) {
+            const base = 'aspect-square w-full min-w-0 rounded-md flex items-center justify-center text-sm sm:text-base font-semibold border-2 transition-all hover:shadow-md';
+            const selected = isSelected ? ' ring-2 ring-purple-400 dark:ring-purple-300 ring-offset-1 dark:ring-offset-slate-800' : '';
+            const todayBorder = isToday ? ' border-blue-500 shadow-sm' : '';
+            if (setCount <= 0) {
+                return base + selected + (isToday ? todayBorder : ' border-gray-200 dark:border-slate-600') + ' bg-gray-50 dark:bg-slate-900 text-gray-500 dark:text-gray-400';
+            }
+            return base + selected + (isToday ? todayBorder : ' border-purple-200 dark:border-purple-800') + ' bg-purple-200 dark:bg-purple-900 text-purple-900 dark:text-purple-100';
+        }
+
+        async function updateWorkoutChart(monthStart) {
+            const year = monthStart.getFullYear();
+            const month = monthStart.getMonth();
+            const monthEnd = new Date(year, month + 1, 0);
+            const daysInMonth = monthEnd.getDate();
+            const labelEl = document.getElementById('workoutMonthLabel');
+            if (labelEl) labelEl.textContent = monthNames[month] + ' ' + year;
+
+            workoutLogsByDate = {};
+            try {
+                const response = await api('/api/gym/logs?startDate=' + encodeURIComponent(formatDateForAPI(monthStart)) + '&endDate=' + encodeURIComponent(formatDateForAPI(monthEnd)));
+                if (response.ok) {
+                    const logs = await response.json();
+                    (Array.isArray(logs) ? logs : []).forEach(function (log) {
+                        if (log && log.date) workoutLogsByDate[log.date] = log;
+                    });
+                }
+            } catch (err) {
+                console.error('Error fetching workout logs:', err);
+            }
+
+            const weekdayRow = document.getElementById('workoutWeekdays');
+            if (weekdayRow) {
+                weekdayRow.textContent = '';
+                ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(function (label) {
+                    const header = document.createElement('div');
+                    header.className = 'text-center text-[11px] sm:text-xs font-semibold text-gray-500 dark:text-gray-400 py-1';
+                    header.textContent = label;
+                    weekdayRow.appendChild(header);
+                });
+            }
+
+            const grid = document.getElementById('workoutMonthGrid');
+            const today = new Date();
+            const isCurrentMonth = year === today.getFullYear() && month === today.getMonth();
+            if (grid) {
+                grid.textContent = '';
+                const firstWeekday = new Date(year, month, 1).getDay();
+                for (let i = 0; i < firstWeekday; i++) {
+                    const spacer = document.createElement('div');
+                    spacer.className = 'aspect-square';
+                    spacer.setAttribute('aria-hidden', 'true');
+                    grid.appendChild(spacer);
+                }
+
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const key = formatDateKey(new Date(year, month, day));
+                    const setCount = workoutSetCount(workoutLogsByDate[key]);
+                    const isToday = isCurrentMonth && day === today.getDate();
+                    const cell = document.createElement('button');
+                    cell.type = 'button';
+                    cell.title = 'Day ' + day;
+                    cell.textContent = String(day);
+                    cell.setAttribute('data-day', String(day));
+                    cell.setAttribute('data-sets', String(setCount));
+                    cell.setAttribute('data-today', isToday ? '1' : '0');
+                    cell.className = workoutDayCellClass(setCount, isToday, false);
+                    cell.addEventListener('click', function () {
+                        showWorkoutDayPanel(day);
+                    });
+                    grid.appendChild(cell);
+                }
+            }
+
+            selectedWorkoutDay = isCurrentMonth ? today.getDate() : null;
+            if (selectedWorkoutDay) {
+                showWorkoutDayPanel(selectedWorkoutDay);
+            } else {
+                showWorkoutDayPlaceholder();
+            }
+        }
         // Helper function to format date as YYYY-MM-DD
         function formatDateForAPI(date) {
             return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -492,7 +755,10 @@
                             if (event) event.stopPropagation();
                             showHeatmapTooltip(cell, statusTitle, statusBody);
                         };
-                        cell.addEventListener('click', showHeatmapStatus);
+                        cell.addEventListener('mouseenter', showHeatmapStatus);
+                        cell.addEventListener('mouseleave', hideHeatmapTooltip);
+                        cell.addEventListener('focus', showHeatmapStatus);
+                        cell.addEventListener('blur', hideHeatmapTooltip);
                         cell.addEventListener('keydown', function (event) {
                             if (event.key === 'Enter' || event.key === ' ') {
                                 event.preventDefault();
@@ -593,6 +859,21 @@
             monthlyProgressChart.update();
         });
 
+        const workoutPrevMonth = document.getElementById('workoutPrevMonth');
+        const workoutNextMonth = document.getElementById('workoutNextMonth');
+        if (workoutPrevMonth) {
+            workoutPrevMonth.addEventListener('click', function () {
+                workoutMonthStart.setMonth(workoutMonthStart.getMonth() - 1);
+                updateWorkoutChart(workoutMonthStart);
+            });
+        }
+        if (workoutNextMonth) {
+            workoutNextMonth.addEventListener('click', function () {
+                workoutMonthStart.setMonth(workoutMonthStart.getMonth() + 1);
+                updateWorkoutChart(workoutMonthStart);
+            });
+        }
+
         const progressScheduleChip = document.getElementById('progressScheduleChip');
         const progressScheduleChipLabel = document.getElementById('progressScheduleChipLabel');
         const progressScheduleMenu = document.getElementById('progressScheduleMenu');
@@ -647,6 +928,7 @@
                 console.error('Error loading schedules:', err);
             }
 
+            await updateWorkoutChart(workoutMonthStart);
             await updateMonthlyChart(currentMonthStart);
             await renderYearlyHeatmap(currentYear);
         }

@@ -7,6 +7,7 @@ const authRoutes = require('./routes/auth');
 const scheduleRoutes = require('./routes/schedules');
 const taskRoutes = require('./routes/tasks');
 const completionRoutes = require('./routes/completion');
+const gymRoutes = require('./routes/gym');
 const { migrateSchedules } = require('./utils/migrateSchedules');
 
 const app = express();
@@ -45,6 +46,7 @@ app.use('/api', authRoutes);
 app.use('/api/schedules', scheduleRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/completion-rates', completionRoutes);
+app.use('/api/gym', gymRoutes);
 
 async function start() {
     await connectToMongoDB();

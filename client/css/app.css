@@ -1,5 +1,30 @@
 html.dark { color-scheme: dark; }
 
+#messageDisplay {
+    position: fixed;
+    top: 10px;
+    bottom: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 80;
+    max-width: min(90vw, 24rem);
+    padding: 0.625rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-align: center;
+    background: #ffffff;
+    color: #1f2937;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+html.dark #messageDisplay {
+    background: #1e293b;
+    color: #f1f5f9;
+    border-color: #475569;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
 .heatmap-chart-tooltip {
     position: fixed;
     z-index: 70;

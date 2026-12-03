@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Workout plan - HabitTracker</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <script src="/js/theme.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: 'class' };
+    </script>
+    <link rel="stylesheet" href="/css/app.css">
+    <style>
+      .modal-overlay {
+        z-index: 50;
+      }
+
+      .drag-handle {
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+      }
+
+      .drag-handle:active {
+        cursor: grabbing;
+      }
+
+      #exerciseList .exercise-card.dragging {
+        opacity: 0.5;
+      }
+    </style>
+  </head>
+  <body class="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-100 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 min-h-screen flex flex-col">
+    <header id="appHeader" class="sticky top-0 z-50 h-12 md:h-16 bg-white/90 dark:bg-slate-950/80 backdrop-blur-sm shadow-md dark:shadow-none dark:border-b dark:border-slate-800 flex items-center justify-between px-4">
+      <div class="flex items-center gap-2 md:gap-3 min-w-0">
+        <button type="button" id="sidebarMenuButton" class="p-2 -ml-1 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 md:hidden" onclick="toggleSidebar()" aria-label="Toggle sidebar" aria-controls="appSidebar" aria-expanded="false">
+          <svg class="w-6 h-6 text-gray-700 dark:text-gray-200" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+        <a href="/app/dashboard.html" class="text-lg md:text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent shrink-0">HabitTracker</a>
+        <span class="hidden sm:inline text-gray-300 dark:text-slate-600">|</span>
+        <span class="hidden sm:inline text-base md:text-lg font-semibold text-gray-700 dark:text-gray-200 truncate">Workout plan</span>
+      </div>
+      <div class="flex items-center space-x-2 md:space-x-4 shrink-0">
+        <button type="button" id="themeToggle" onclick="toggleTheme()" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-700 dark:text-gray-200" aria-label="Toggle dark mode">
+          <svg id="themeIconMoon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+          <svg id="themeIconSun" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+        </button>
+        <button type="button" id="logoutButton" class="px-2 py-1.5 md:px-4 md:py-2 rounded-md bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xs md:text-base hover:from-blue-700 hover:to-purple-700 transition-colors shadow-sm">Logout</button>
+      </div>
+    </header>
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black/40 z-40 hidden md:hidden" onclick="toggleSidebar(false)"></div>
+    <aside id="appSidebar" class="fixed left-0 bottom-0 z-40 bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-700 flex flex-col transform -translate-x-full md:translate-x-0">
+      <button type="button" id="sidebarEdgeToggle" onclick="toggleSidebar()" aria-label="Collapse sidebar" class="hidden md:flex items-center justify-center absolute -right-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 shadow-md text-gray-500 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-300 dark:hover:border-blue-400 transition-colors z-10">
+        <svg id="sidebarEdgeIcon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" /></svg>
+      </button>
+      <nav class="flex-1 p-2 space-y-1">
+        <a href="/app/dashboard.html" title="Dashboard" class="sidebar-link flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+          <span class="sidebar-label">Dashboard</span>
+        </a>
+        <a href="/app/schedule.html" title="Schedule" class="sidebar-link flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg bg-blue-50 text-blue-700 font-medium dark:bg-blue-950 dark:text-blue-300">
+          <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+          <span class="sidebar-label">Schedule</span>
+        </a>
+        <a href="/app/calendar.html" title="Tasks" class="sidebar-link flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+          <span class="sidebar-label">Tasks</span>
+        </a>
+        <a href="/app/progress.html" title="Progress" class="sidebar-link flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+          <span class="sidebar-label">Progress</span>
+        </a>
+      </nav>
+    </aside>
+
+    <div id="appMain" class="min-h-screen flex flex-col">
+
+    <div id="messageDisplay" style="display: none;"></div>
+
+    <div id="confirmationDialog" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
+      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl p-4 sm:p-6 max-w-sm sm:max-w-md w-full mx-6 sm:mx-4 transform transition-all">
+        <div class="flex items-start mb-4">
+          <div class="flex-shrink-0 mr-3 w-10 h-10 rounded-full bg-red-100 dark:bg-red-950 flex items-center justify-center">
+            <svg class="h-6 w-6 text-red-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <div id="confirmationMessage" class="text-gray-800 dark:text-gray-100 font-medium self-center"></div>
+        </div>
+        <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3">
+          <button id="confirmNo" class="min-h-[44px] px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-slate-700 rounded-lg hover:bg-gray-200 dark:hover:bg-slate-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300 transition-colors">
+            Cancel
+          </button>
+          <button id="confirmYes" class="min-h-[44px] px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors">
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mx-auto max-w-4xl px-3 sm:px-4 py-6 md:py-8 w-full min-w-0">
+      <a href="/app/schedule.html" class="mb-4 inline-flex items-center gap-1 min-h-[44px] text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+        Back
+      </a>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-2xl md:text-3xl font-bold text-gray-900 dark:text-gray-100 truncate">Workout plan</h1>
+          <p id="exerciseMeta" class="hidden sm:block text-sm text-gray-500 dark:text-gray-400 mt-1">Loading…</p>
+        </div>
+        <button type="button" onclick="openAddExerciseModal()" class="w-full sm:w-auto min-h-[44px] rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 px-4 py-2 text-white shadow-sm hover:from-blue-700 hover:to-purple-700 transition-all">+ Add Exercise</button>
+      </div>
+
+      <div id="emptyExerciseState" class="hidden rounded-2xl bg-white dark:bg-slate-800 p-6 md:p-10 text-center shadow-lg">
+        <div class="mx-auto mb-3 w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-950 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h16" />
+          </svg>
+        </div>
+        <p class="text-gray-600 dark:text-gray-300">No exercises yet. Click <span class="font-semibold text-gray-800 dark:text-gray-100">+ Add Exercise</span> to build your workout plan.</p>
+      </div>
+
+      <div id="exerciseTableWrap" class="rounded-2xl bg-white dark:bg-slate-800 shadow-lg overflow-hidden hidden">
+        <div class="hidden sm:flex items-center gap-4 px-5 py-4 bg-indigo-100 dark:bg-white/5 border-b-2 border-indigo-200 dark:border-white/10 text-sm sm:text-base font-semibold text-gray-800 dark:text-slate-300">
+          <span class="w-7"></span>
+          <span class="min-w-0 flex-1">Exercises</span>
+          <span class="w-20 text-right">Actions</span>
+        </div>
+        <div id="exerciseList" class="divide-y divide-gray-100 dark:divide-slate-700"></div>
+      </div>
+    </div>
+
+<div id="addExerciseModal" class="fixed inset-0 hidden items-center justify-center bg-black/50 p-6 sm:p-4 modal-overlay">
+  <div class="rounded-2xl bg-white dark:bg-slate-800 p-3 sm:p-6 shadow-xl w-full max-w-sm sm:max-w-md max-h-[90vh] overflow-y-auto">
+    <h2 class="mb-4 text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100">Add Exercise</h2>
+    <input
+      type="text"
+      id="exerciseName"
+      placeholder="Exercise name"
+      autocomplete="off"
+      class="mb-4 w-full min-h-[44px] text-base rounded-lg border border-gray-300 dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+      onkeydown="handleEnterKey(event)"
+    />
+    <div class="flex justify-end">
+      <button
+        type="button"
+        onclick="closeAddExerciseModal()"
+        class="mr-2 rounded-lg bg-gray-100 dark:bg-slate-700 px-4 py-2 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        onclick="addExercise()"
+        class="rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 px-4 py-2 text-white hover:from-blue-700 hover:to-purple-700 shadow-sm transition-all"
+      >
+        Add
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="editExerciseModal" class="fixed inset-0 hidden items-center justify-center bg-black/50 p-6 sm:p-4 modal-overlay">
+  <div class="rounded-2xl bg-white dark:bg-slate-800 p-3 sm:p-6 shadow-xl w-full max-w-sm sm:max-w-md max-h-[90vh] overflow-y-auto">
+    <h2 class="mb-4 text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100">Edit Exercise</h2>
+    <input
+      type="text"
+      id="editExerciseName"
+      placeholder="Exercise name"
+      autocomplete="off"
+      class="mb-4 w-full min-h-[44px] text-base rounded-lg border border-gray-300 dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+      onkeydown="handleEditEnterKey(event)"
+    />
+    <div class="flex justify-end">
+      <button
+        type="button"
+        onclick="closeEditExerciseModal()"
+        class="mr-2 rounded-lg bg-gray-100 dark:bg-slate-700 px-4 py-2 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        onclick="saveEditedExercise()"
+        class="rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 px-4 py-2 text-white hover:from-blue-700 hover:to-purple-700 shadow-sm transition-all"
+      >
+        Save
+      </button>
+    </div>
+  </div>
+</div>
+
+    <footer id="appFooter" class="bg-white/60 dark:bg-slate-900/60 border-t border-gray-200 dark:border-slate-700 py-2.5 md:py-5 mt-auto pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+      <div class="max-w-6xl mx-auto px-4 text-center">
+          <p class="text-sm md:text-base text-gray-500 dark:text-gray-400">&copy; 2025 HabitTracker. All rights reserved.</p>
+      </div>
+  </footer>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/sidebar.js"></script>
+    <script>
+      function showMessage(message) {
+        const messageDiv = document.getElementById('messageDisplay');
+        messageDiv.innerText = message;
+        messageDiv.style.display = 'block';
+        setTimeout(() => {
+          messageDiv.style.display = 'none';
+        }, 3000);
+      }
+
+      function showConfirm(message, onYes, onNo, confirmLabel) {
+        const confirmDialog = document.getElementById('confirmationDialog');
+        const messageDiv = document.getElementById('confirmationMessage');
+        const yesButton = document.getElementById('confirmYes');
+        const noButton = document.getElementById('confirmNo');
+
+        messageDiv.innerHTML = message;
+        yesButton.textContent = confirmLabel || 'Confirm';
+
+        confirmDialog.classList.remove('hidden');
+
+        yesButton.onclick = function() {
+          confirmDialog.classList.add('hidden');
+          if (onYes) onYes();
+        };
+
+        noButton.onclick = function() {
+          confirmDialog.classList.add('hidden');
+          if (onNo) onNo();
+        };
+
+        confirmDialog.onclick = function(e) {
+          if (e.target === confirmDialog) {
+            confirmDialog.classList.add('hidden');
+            if (onNo) onNo();
+          }
+        };
+      }
+
+      async function readApiError(response, fallback) {
+        try {
+          const data = await response.json();
+          return data.error || fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function markFieldError(id) {
+        document.getElementById(id).classList.add('border-red-500', 'ring-2', 'ring-red-200');
+      }
+
+      function clearFieldError(id) {
+        document.getElementById(id).classList.remove('border-red-500', 'ring-2', 'ring-red-200');
+      }
+
+      function enableRowDrag(row) {
+        const handle = row.querySelector('.drag-handle');
+        if (!handle) return;
+
+        handle.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          handle.setPointerCapture(e.pointerId);
+          row.classList.add('dragging');
+
+          let moved = false;
+
+          const onMove = (ev) => {
+            row.style.pointerEvents = 'none';
+            const el = document.elementFromPoint(ev.clientX, ev.clientY);
+            row.style.pointerEvents = '';
+            const targetRow = el && el.closest('#exerciseList .exercise-card');
+            if (!targetRow || targetRow === row) return;
+
+            const list = row.parentNode;
+            const rows = [...list.children];
+            const srcIndex = rows.indexOf(row);
+            const tgtIndex = rows.indexOf(targetRow);
+            if (srcIndex === -1 || tgtIndex === -1 || srcIndex === tgtIndex) return;
+
+            if (srcIndex < tgtIndex) {
+              list.insertBefore(row, targetRow.nextSibling);
+            } else {
+              list.insertBefore(row, targetRow);
+            }
+            moved = true;
+          };
+
+          const onUp = async () => {
+            handle.removeEventListener('pointermove', onMove);
+            handle.removeEventListener('pointerup', onUp);
+            handle.removeEventListener('pointercancel', onUp);
+            row.classList.remove('dragging');
+            if (moved) {
+              await persistExerciseOrder();
+            }
+          };
+
+          handle.addEventListener('pointermove', onMove);
+          handle.addEventListener('pointerup', onUp);
+          handle.addEventListener('pointercancel', onUp);
+        });
+      }
+
+      async function persistExerciseOrder() {
+        const rows = [...document.querySelectorAll('#exerciseList .exercise-card')];
+        const orderedIds = rows
+          .map((row) => String(row.dataset.exerciseId || ''))
+          .filter((id) => id && id !== '[object Object]');
+        if (orderedIds.length < 2) return;
+
+        const reorderBody = JSON.stringify({ orderedIds });
+        try {
+          let response = await api('/api/gym/exercises/reorder', {
+            method: 'POST',
+            body: reorderBody,
+          });
+
+          if (!response.ok) {
+            response = await api('/api/gym/exercises/reorder', {
+              method: 'PATCH',
+              body: reorderBody,
+            });
+          }
+
+          if (!response.ok) {
+            throw new Error(await readApiError(response, 'Failed to save exercise order'));
+          }
+        } catch (err) {
+          console.error('Error saving exercise order:', err);
+          showMessage('Failed to save exercise order. Please try again.');
+          await fetchAndRenderExercises();
+        }
+      }
+
+      async function fetchAndRenderExercises() {
+        try {
+          const response = await api('/api/gym/exercises');
+          if (!response.ok) {
+            throw new Error(await readApiError(response, 'Failed to fetch exercises'));
+          }
+
+          const exercises = await response.json();
+          const list = document.getElementById('exerciseList');
+          const emptyState = document.getElementById('emptyExerciseState');
+          const tableWrap = document.getElementById('exerciseTableWrap');
+          const meta = document.getElementById('exerciseMeta');
+          list.innerHTML = '';
+
+          if (!Array.isArray(exercises) || !exercises.length) {
+            emptyState.classList.remove('hidden');
+            tableWrap.classList.add('hidden');
+            meta.textContent = '0 exercises';
+            return;
+          }
+
+          emptyState.classList.add('hidden');
+          tableWrap.classList.remove('hidden');
+          meta.textContent = exercises.length === 1
+            ? '1 exercise · drag to reorder'
+            : `${exercises.length} exercises · drag to reorder`;
+
+          exercises.forEach(({ name, _id }) => {
+            const row = document.createElement('div');
+            row.className = 'exercise-card flex items-start sm:items-center gap-2 sm:gap-4 px-3 sm:px-5 py-3 sm:py-4 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors min-w-0';
+            row.dataset.exerciseId = String(_id);
+            row.dataset.exerciseName = name;
+
+            row.innerHTML = `
+              <span class="drag-handle w-7 min-h-[44px] flex items-center justify-center text-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 select-none shrink-0" title="Drag to reorder" aria-label="Drag to reorder">&#8942;&#8942;</span>
+              <div class="min-w-0 flex-1">
+                <p class="text-base sm:text-lg font-medium text-gray-900 dark:text-gray-100 break-words sm:truncate">${escapeHtml(name)}</p>
+              </div>
+              <div class="flex items-center justify-end gap-1 flex-shrink-0">
+                <button type="button" onclick="openEditExerciseModal(this)" class="p-2 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-slate-700" title="Edit">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                </button>
+                <button type="button" onclick="deleteExercise(this.closest('.exercise-card').dataset.exerciseId)" class="p-2 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-slate-700" title="Delete">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                </button>
+              </div>
+            `;
+            enableRowDrag(row);
+            list.appendChild(row);
+          });
+        } catch (err) {
+          console.error('Error fetching exercises:', err);
+          showMessage('Failed to load workout plan. Please try again.');
+        }
+      }
+
+      function openAddExerciseModal() {
+        document.getElementById('addExerciseModal').classList.remove('hidden');
+        document.getElementById('addExerciseModal').classList.add('flex');
+        document.getElementById('exerciseName').focus();
+      }
+
+      function closeAddExerciseModal() {
+        document.getElementById('addExerciseModal').classList.add('hidden');
+        document.getElementById('addExerciseModal').classList.remove('flex');
+        document.getElementById('exerciseName').value = '';
+        clearFieldError('exerciseName');
+      }
+
+      function handleEnterKey(event) {
+        if (event.key === 'Enter') {
+          addExercise();
+        }
+      }
+
+      function handleEditEnterKey(event) {
+        if (event.key === 'Enter') {
+          saveEditedExercise();
+        }
+      }
+
+      async function addExercise() {
+        const name = document.getElementById('exerciseName').value.trim();
+        clearFieldError('exerciseName');
+
+        if (!name) {
+          markFieldError('exerciseName');
+          showMessage('Please enter an exercise name.');
+          return;
+        }
+
+        try {
+          const response = await api('/api/gym/exercises', {
+            method: 'POST',
+            body: JSON.stringify({ name }),
+          });
+
+          if (!response.ok) {
+            throw new Error(await readApiError(response, 'Failed to save exercise'));
+          }
+
+          await fetchAndRenderExercises();
+          closeAddExerciseModal();
+        } catch (err) {
+          console.error('Error saving exercise:', err);
+          showMessage(err.message || 'Failed to save exercise. Please try again.');
+        }
+      }
+
+      function openEditExerciseModal(button) {
+        const row = button.closest('.exercise-card');
+        const name = row.dataset.exerciseName || row.querySelector('p').innerText;
+        const exerciseId = row.dataset.exerciseId;
+
+        document.getElementById('editExerciseName').value = name;
+        document.getElementById('editExerciseModal').classList.remove('hidden');
+        document.getElementById('editExerciseModal').classList.add('flex');
+        document.getElementById('editExerciseModal').dataset.exerciseId = exerciseId;
+        clearFieldError('editExerciseName');
+        document.getElementById('editExerciseName').focus();
+        document.getElementById('editExerciseName').select();
+      }
+
+      function closeEditExerciseModal() {
+        document.getElementById('editExerciseModal').classList.add('hidden');
+        document.getElementById('editExerciseModal').classList.remove('flex');
+        clearFieldError('editExerciseName');
+      }
+
+      async function saveEditedExercise() {
+        const name = document.getElementById('editExerciseName').value.trim();
+        const exerciseId = document.getElementById('editExerciseModal').dataset.exerciseId;
+        clearFieldError('editExerciseName');
+
+        if (!name) {
+          markFieldError('editExerciseName');
+          showMessage('Please enter an exercise name.');
+          return;
+        }
+
+        try {
+          const response = await api(`/api/gym/exercises/${exerciseId}`, {
+            method: 'PUT',
+            body: JSON.stringify({ name }),
+          });
+
+          if (!response.ok) {
+            throw new Error(await readApiError(response, 'Failed to update exercise'));
+          }
+
+          await fetchAndRenderExercises();
+          closeEditExerciseModal();
+        } catch (err) {
+          console.error('Error updating exercise:', err);
+          showMessage(err.message || 'Failed to update exercise. Please try again.');
+        }
+      }
+
+      async function deleteExercise(exerciseId) {
+        showConfirm(
+          'Remove this exercise from your workout plan? Past workout logs will not change.',
+          async function () {
+            try {
+              const response = await api(`/api/gym/exercises/${exerciseId}`, {
+                method: 'DELETE',
+              });
+
+              if (!response.ok) {
+                throw new Error(await readApiError(response, 'Failed to delete exercise'));
+              }
+
+              await fetchAndRenderExercises();
+            } catch (err) {
+              console.error('Error deleting exercise:', err);
+              showMessage(err.message || 'Failed to delete exercise. Please try again.');
+            }
+          },
+          function () {},
+          'Delete'
+        );
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (!document.getElementById('addExerciseModal').classList.contains('hidden')) {
+          closeAddExerciseModal();
+        }
+        if (!document.getElementById('editExerciseModal').classList.contains('hidden')) {
+          closeEditExerciseModal();
+        }
+      });
+
+      document.addEventListener('DOMContentLoaded', fetchAndRenderExercises);
+    </script>
+  </body>
+</html>

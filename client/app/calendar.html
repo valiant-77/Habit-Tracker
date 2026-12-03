@@ -28,10 +28,22 @@
         }
         
         
-        .tasks-container {
-            max-height: 360px; 
+        html.modal-open,
+        body.modal-open {
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+
+        #modalOverlay {
+            overscroll-behavior: none;
+        }
+
+        #checklistModal {
+            max-height: min(90vh, 40rem);
             overflow-y: auto;
+            overscroll-behavior: contain;
             scrollbar-width: thin;
+            -webkit-overflow-scrolling: touch;
         }
     </style>
 </head>
@@ -87,9 +99,9 @@
         <div class="max-w-5xl mx-auto px-4 py-8 w-full">
             <div class="relative bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-3 sm:p-6 md:p-8">
                 <div class="flex items-center justify-center gap-2 sm:gap-4 mb-3 md:mb-6 md:px-16">
-                    <button id="prevMonth" class="w-10 h-10 md:w-11 md:h-11 shrink-0 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full hover:bg-blue-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-blue-600 transition-all">&larr;</button>
+                    <button id="prevMonth" class="w-10 h-10 md:w-11 md:h-11 shrink-0 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full border border-gray-200 dark:border-slate-500 shadow-sm hover:bg-blue-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-blue-600 transition-all">&larr;</button>
                     <h1 id="currentMonthYear" class="text-lg sm:text-3xl font-bold text-center text-gray-900 dark:text-gray-100 min-w-0 sm:min-w-[14rem]">February 2025</h1>
-                    <button id="nextMonth" class="w-10 h-10 md:w-11 md:h-11 shrink-0 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full hover:bg-blue-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-blue-600 transition-all">&rarr;</button>
+                    <button id="nextMonth" class="w-10 h-10 md:w-11 md:h-11 shrink-0 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full border border-gray-200 dark:border-slate-500 shadow-sm hover:bg-blue-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-blue-600 transition-all">&rarr;</button>
                 </div>
                 <div class="flex justify-center md:block mb-4 sm:mb-6 md:mb-0">
                     <div class="relative z-10 md:absolute md:top-4 md:right-4">
@@ -116,15 +128,27 @@
     </div>
 
     <!-- Floating Checklist Modal -->
-    <div id="modalOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50" style="display: none;">
-        <div id="checklistModal" class="bg-white dark:bg-slate-800 p-4 md:p-6 rounded-2xl shadow-xl w-full max-w-xs sm:max-w-sm md:max-w-md relative mx-4">
+    <div id="modalOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 overflow-hidden" style="display: none;">
+        <div id="checklistModal" class="modal-scroll bg-white dark:bg-slate-800 p-4 md:p-6 rounded-2xl shadow-xl w-full max-w-xs sm:max-w-sm md:max-w-lg relative mx-4">
             <!-- Close Button -->
             <button id="closeModal" class="absolute top-3 right-3 w-7 h-7 flex items-center justify-center rounded-full text-gray-500 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700 hover:text-gray-800 dark:hover:text-white text-xl">&times;</button>
     
             <h2 id="modalTitle" class="text-lg md:text-xl font-bold text-gray-900 dark:text-gray-100 mb-1 pr-8">Checklist</h2>
-            <p id="modalHint" class="hidden text-sm text-gray-500 dark:text-gray-400 mb-4 pr-8">Tasks can only be marked complete on or before today.</p>
-            <div class="tasks-container">
+            <p id="modalHint" class="hidden text-sm text-gray-500 dark:text-gray-400 mb-3 pr-8">Habits and workouts can only be updated on or before today.</p>
+            <div class="flex border-b border-gray-200 dark:border-slate-700 mb-3" role="tablist" aria-label="Day details">
+                <button type="button" id="habitsTab" role="tab" aria-selected="true" aria-controls="habitsPanel" class="flex-1 min-h-[40px] text-sm font-medium border-b-2 border-blue-600 text-blue-700 dark:text-blue-300">Habits</button>
+                <button type="button" id="workoutTab" role="tab" aria-selected="false" aria-controls="workoutPanel" class="flex-1 min-h-[40px] text-sm font-medium border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200">Workout</button>
+            </div>
+            <div id="habitsPanel" role="tabpanel">
                 <ul id="checklistList" class="divide-y divide-gray-100 dark:divide-slate-700"></ul>
+            </div>
+            <div id="workoutPanel" role="tabpanel" class="hidden">
+                <p id="workoutEmptyState" class="text-sm text-gray-500 dark:text-gray-400 py-3">No workout logged. Tap + to add an exercise.</p>
+                <ul id="workoutRows" class="space-y-3"></ul>
+                <div class="mt-3 flex items-center gap-2">
+                    <button type="button" id="addWorkoutRow" class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-dashed border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300 text-lg font-semibold hover:bg-blue-50 dark:hover:bg-blue-950/60" aria-label="Add exercise not on the plan">+</button>
+                    <button type="button" id="saveWorkout" class="flex-1 min-h-[44px] rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:from-blue-700 hover:to-purple-700 transition-all">Save workout</button>
+                </div>
             </div>
         </div>
     </div>
@@ -155,6 +179,11 @@
         let calendarTasks = [];
         let schedules = [];
         let activeScheduleId = null;
+        let gymExercises = [];
+        let workoutDateKey = null;
+        let savedWorkoutExists = false;
+        let workoutLocked = false;
+        const OTHER_EXERCISE_VALUE = '__other__';
 
         function escapeHtml(value) {
             return String(value)
@@ -196,16 +225,6 @@
             const messageDiv = document.getElementById('messageDisplay');
             messageDiv.innerText = message;
             messageDiv.style.display = 'block';
-            messageDiv.style.position = 'fixed';
-            messageDiv.style.top = '10px';
-            messageDiv.style.left = '50%';
-            messageDiv.style.transform = 'translateX(-50%)';
-            messageDiv.style.padding = '10px';
-            messageDiv.style.background = '#f0f0f0';
-            messageDiv.style.border = '1px solid #ccc';
-            messageDiv.style.zIndex = '999';
-            
-            // Hide the message after 3 seconds
             setTimeout(() => {
                 messageDiv.style.display = 'none';
             }, 3000);
@@ -305,6 +324,8 @@
             });
             const modalHint = document.getElementById('modalHint');
             if (modalHint) modalHint.classList.toggle('hidden', !futureDay);
+            workoutLocked = futureDay;
+            setDayModalTab('habits');
             checklistList.innerHTML = "";
 
             try {
@@ -368,7 +389,511 @@
                 showMessage('Failed to load tasks. Please try again.');
             }
 
+            try {
+                await loadWorkoutSection(selectedDate);
+            } catch (err) {
+                console.error('Error loading workout section:', err);
+            }
             modalOverlay.style.display = "flex";
+            lockPageScroll(true);
+        }
+
+        function setDayModalTab(tab) {
+            const habitsTab = document.getElementById('habitsTab');
+            const workoutTab = document.getElementById('workoutTab');
+            const habitsPanel = document.getElementById('habitsPanel');
+            const workoutPanel = document.getElementById('workoutPanel');
+            const isWorkout = tab === 'workout';
+
+            if (habitsPanel) habitsPanel.classList.toggle('hidden', isWorkout);
+            if (workoutPanel) workoutPanel.classList.toggle('hidden', !isWorkout);
+
+            if (habitsTab) {
+                habitsTab.setAttribute('aria-selected', isWorkout ? 'false' : 'true');
+                habitsTab.classList.toggle('border-blue-600', !isWorkout);
+                habitsTab.classList.toggle('text-blue-700', !isWorkout);
+                habitsTab.classList.toggle('dark:text-blue-300', !isWorkout);
+                habitsTab.classList.toggle('border-transparent', isWorkout);
+                habitsTab.classList.toggle('text-gray-500', isWorkout);
+                habitsTab.classList.toggle('dark:text-gray-400', isWorkout);
+            }
+            if (workoutTab) {
+                workoutTab.setAttribute('aria-selected', isWorkout ? 'true' : 'false');
+                workoutTab.classList.toggle('border-blue-600', isWorkout);
+                workoutTab.classList.toggle('text-blue-700', isWorkout);
+                workoutTab.classList.toggle('dark:text-blue-300', isWorkout);
+                workoutTab.classList.toggle('border-transparent', !isWorkout);
+                workoutTab.classList.toggle('text-gray-500', !isWorkout);
+                workoutTab.classList.toggle('dark:text-gray-400', !isWorkout);
+            }
+        }
+
+        function setWorkoutEmptyState() {
+            const emptyState = document.getElementById('workoutEmptyState');
+            const hasRows = document.querySelector('#workoutRows .workout-row');
+            if (emptyState) {
+                emptyState.classList.toggle('hidden', !!hasRows);
+                if (!hasRows) {
+                    emptyState.textContent = workoutLocked
+                        ? 'Workouts can only be logged on or before today.'
+                        : 'No workout logged. Tap + to add an exercise.';
+                }
+            }
+        }
+
+        function setWorkoutLockState(locked) {
+            workoutLocked = !!locked;
+            const addBtn = document.getElementById('addWorkoutRow');
+            const saveBtn = document.getElementById('saveWorkout');
+            const actions = addBtn && addBtn.parentElement;
+            if (actions) actions.classList.toggle('hidden', workoutLocked);
+            if (addBtn) addBtn.disabled = workoutLocked;
+            if (saveBtn) saveBtn.disabled = workoutLocked;
+            setWorkoutEmptyState();
+        }
+
+        function planExerciseNames() {
+            return gymExercises.map((exercise) => String(exercise.name || '')).filter(Boolean);
+        }
+
+        function getWorkoutBlockName(row) {
+            if (!row) return '';
+            const picker = row.querySelector('.workout-name-select');
+            const custom = row.querySelector('.workout-custom-name');
+            if (picker) {
+                if (picker.value === OTHER_EXERCISE_VALUE) {
+                    return String(custom && custom.value || '').trim();
+                }
+                return String(picker.value || '').trim();
+            }
+            if (custom) return String(custom.value || '').trim();
+            return String(row.dataset.exerciseName || '').trim();
+        }
+
+        function fillWorkoutNameSelect(select) {
+            if (!select) return;
+            const previous = select.value;
+            const names = planExerciseNames();
+
+            select.innerHTML = '';
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = 'Select exercise';
+            select.appendChild(placeholder);
+            names.forEach((name) => {
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = name;
+                select.appendChild(option);
+            });
+
+            const other = document.createElement('option');
+            other.value = OTHER_EXERCISE_VALUE;
+            other.textContent = 'Other';
+            select.appendChild(other);
+
+            const hasPrevious = previous && Array.prototype.some.call(select.options, function (opt) {
+                return opt.value === previous;
+            });
+            if (hasPrevious) {
+                select.value = previous;
+            } else if (!names.length && previous === OTHER_EXERCISE_VALUE) {
+                select.value = OTHER_EXERCISE_VALUE;
+            } else {
+                select.value = '';
+            }
+        }
+
+        function syncPickerCustomField(row) {
+            if (!row) return;
+            const select = row.querySelector('.workout-name-select');
+            const custom = row.querySelector('.workout-custom-name');
+            if (!select || !custom) return;
+            const isOther = select.value === OTHER_EXERCISE_VALUE;
+            custom.classList.toggle('hidden', !isOther);
+            if (!isOther) {
+                row.dataset.exerciseName = select.value || '';
+            } else {
+                row.dataset.exerciseName = '';
+            }
+        }
+
+        function refreshWorkoutNameSelects() {
+            document.querySelectorAll('#workoutRows .workout-name-select').forEach((select) => {
+                fillWorkoutNameSelect(select);
+                syncPickerCustomField(select.closest('.workout-row'));
+            });
+        }
+
+        function exerciseHeadingClass() {
+            return 'workout-name-slot min-w-0 flex-1 text-sm md:text-base font-medium text-gray-800 dark:text-gray-100 break-words';
+        }
+
+        function lockWorkoutRowName(row, name) {
+            const trimmed = String(name || '').trim();
+            if (!row || !trimmed) return;
+
+            row.dataset.exerciseName = trimmed;
+            row.dataset.fromPlan = '1';
+
+            const header = row.firstElementChild;
+            const slot = row.querySelector('.workout-name-slot');
+            const title = document.createElement('p');
+            title.className = exerciseHeadingClass();
+            title.textContent = trimmed;
+
+            if (slot && header) {
+                header.replaceChild(title, slot);
+            }
+
+            refreshWorkoutNameSelects();
+        }
+
+        function confirmCustomWorkoutName(row) {
+            const custom = row && row.querySelector('.workout-custom-name');
+            const name = String(custom && custom.value || '').trim();
+            if (name) lockWorkoutRowName(row, name);
+        }
+
+        function workoutFieldClass() {
+            return 'w-full min-h-[36px] text-sm rounded-lg border border-gray-300 dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-purple-500';
+        }
+
+        function entrySets(entry) {
+            if (entry && Array.isArray(entry.sets) && entry.sets.length) {
+                return entry.sets;
+            }
+            const reps = entry && entry.reps;
+            if (reps == null || reps === '') return [];
+            const set = { reps: entry.reps };
+            if (entry.weight != null && entry.weight !== '') set.weight = entry.weight;
+            const rounds = Number(entry && entry.rounds);
+            const count = Number.isFinite(rounds) && rounds > 1 ? Math.floor(rounds) : 1;
+            return Array.from({ length: count }, () => Object.assign({}, set));
+        }
+
+        function syncSetHeadings(block) {
+            const headings = block.querySelector('.workout-set-headings');
+            if (!headings) return;
+            const hasSets = !!block.querySelector('.workout-set');
+            headings.classList.toggle('hidden', !hasSets);
+        }
+
+        function renumberWorkoutSets(block) {
+            block.querySelectorAll('.workout-set').forEach((setEl, index) => {
+                const label = setEl.querySelector('.workout-set-label');
+                if (label) label.textContent = 'Set ' + (index + 1);
+            });
+            syncSetHeadings(block);
+        }
+
+        function appendWorkoutSet(block, set) {
+            const list = block.querySelector('.workout-sets');
+            if (!list) return;
+
+            const repsValue = set && set.reps != null && set.reps !== '' ? String(set.reps) : '';
+            const weightValue = set && set.weight != null && set.weight !== '' ? String(set.weight) : '';
+            const fieldClass = workoutFieldClass();
+
+            const setEl = document.createElement('div');
+            setEl.className = 'workout-set grid grid-cols-[3.5rem_1fr_1fr_auto] gap-x-2 items-center';
+
+            const label = document.createElement('span');
+            label.className = 'workout-set-label text-sm font-semibold text-gray-800 dark:text-gray-100 self-center';
+            label.textContent = 'Set 1';
+
+            const repsInput = document.createElement('input');
+            repsInput.type = 'number';
+            repsInput.min = '1';
+            repsInput.inputMode = 'numeric';
+            repsInput.className = 'workout-set-reps ' + fieldClass;
+            repsInput.setAttribute('aria-label', 'Reps');
+            repsInput.placeholder = 'Required';
+            repsInput.value = repsValue;
+            if (workoutLocked) {
+                repsInput.disabled = true;
+                repsInput.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+
+            const weightInput = document.createElement('input');
+            weightInput.type = 'number';
+            weightInput.min = '0';
+            weightInput.step = '0.5';
+            weightInput.inputMode = 'decimal';
+            weightInput.className = 'workout-set-weight ' + fieldClass;
+            weightInput.setAttribute('aria-label', 'Weight');
+            weightInput.placeholder = 'Optional';
+            weightInput.value = weightValue;
+            if (workoutLocked) {
+                weightInput.disabled = true;
+                weightInput.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'workout-remove-set self-center min-h-[36px] min-w-[36px] text-lg leading-none text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400';
+            removeBtn.setAttribute('aria-label', 'Remove set');
+            removeBtn.textContent = '\u00D7';
+            if (workoutLocked) {
+                removeBtn.classList.add('hidden');
+            } else {
+                removeBtn.addEventListener('click', () => {
+                    setEl.remove();
+                    renumberWorkoutSets(block);
+                });
+            }
+
+            setEl.appendChild(label);
+            setEl.appendChild(repsInput);
+            setEl.appendChild(weightInput);
+            setEl.appendChild(removeBtn);
+            list.appendChild(setEl);
+            renumberWorkoutSets(block);
+        }
+
+        function appendWorkoutRow(entry, options) {
+            const rows = document.getElementById('workoutRows');
+            if (!rows) return;
+
+            const fromPlan = !!(options && options.fromPlan);
+            const usePicker = !!(options && options.picker);
+            const name = entry && entry.name ? String(entry.name) : '';
+            const sets = entrySets(entry);
+
+            const row = document.createElement('li');
+            row.className = 'workout-row rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-900/60 p-3';
+            row.dataset.fromPlan = fromPlan ? '1' : '0';
+            if (fromPlan) row.dataset.exerciseName = name;
+
+            const header = document.createElement('div');
+            header.className = 'flex items-start gap-2';
+
+            if (fromPlan) {
+                const title = document.createElement('p');
+                title.className = exerciseHeadingClass();
+                title.textContent = name;
+                header.appendChild(title);
+            } else if (usePicker) {
+                const nameWrap = document.createElement('div');
+                nameWrap.className = 'workout-name-slot min-w-0 flex-1';
+                const select = document.createElement('select');
+                select.className = 'workout-name-select schedule-select w-full min-h-[40px] text-sm rounded-lg border border-gray-300 dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 px-2 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500';
+                const custom = document.createElement('input');
+                custom.type = 'text';
+                custom.className = 'workout-custom-name mt-2 w-full min-h-[40px] text-sm rounded-lg border border-gray-300 dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500 hidden';
+                custom.placeholder = 'Exercise name';
+                custom.autocomplete = 'off';
+                select.addEventListener('change', function () {
+                    if (select.value && select.value !== OTHER_EXERCISE_VALUE) {
+                        lockWorkoutRowName(row, select.value);
+                        return;
+                    }
+                    syncPickerCustomField(row);
+                    const customField = row.querySelector('.workout-custom-name');
+                    if (select.value === OTHER_EXERCISE_VALUE && customField) customField.focus();
+                    refreshWorkoutNameSelects();
+                });
+                custom.addEventListener('blur', function () {
+                    confirmCustomWorkoutName(row);
+                });
+                custom.addEventListener('keydown', function (event) {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        confirmCustomWorkoutName(row);
+                    }
+                });
+                custom.addEventListener('input', refreshWorkoutNameSelects);
+                nameWrap.appendChild(select);
+                nameWrap.appendChild(custom);
+                header.appendChild(nameWrap);
+            } else {
+                const title = document.createElement('p');
+                title.className = exerciseHeadingClass();
+                title.textContent = name;
+                header.appendChild(title);
+            }
+
+            const addSetBtn = document.createElement('button');
+            addSetBtn.type = 'button';
+            addSetBtn.className = 'workout-add-set shrink-0 min-h-[36px] px-2 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline';
+            addSetBtn.textContent = '+ Set';
+            if (workoutLocked) {
+                addSetBtn.classList.add('hidden');
+            } else {
+                addSetBtn.addEventListener('click', () => {
+                    appendWorkoutSet(row);
+                });
+            }
+
+            const skipBtn = document.createElement('button');
+            skipBtn.type = 'button';
+            skipBtn.className = 'workout-delete shrink-0 min-h-[36px] px-1 text-sm text-red-600 dark:text-red-400 hover:underline';
+            skipBtn.title = 'Skip today';
+            skipBtn.textContent = 'Skip';
+            if (workoutLocked) {
+                skipBtn.classList.add('hidden');
+            } else {
+                skipBtn.addEventListener('click', () => {
+                    row.remove();
+                    setWorkoutEmptyState();
+                    refreshWorkoutNameSelects();
+                });
+            }
+
+            header.appendChild(addSetBtn);
+            header.appendChild(skipBtn);
+
+            const setsWrap = document.createElement('div');
+            setsWrap.className = 'workout-sets mt-2 space-y-2';
+            const setHeadings = document.createElement('div');
+            setHeadings.className = 'workout-set-headings hidden grid grid-cols-[3.5rem_1fr_1fr_auto] gap-x-2';
+            setHeadings.innerHTML = '<span></span><span class="text-xs font-medium text-gray-600 dark:text-gray-400">Reps</span><span class="text-xs font-medium text-gray-600 dark:text-gray-400">Weight</span><span></span>';
+            setsWrap.appendChild(setHeadings);
+
+            row.appendChild(header);
+            row.appendChild(setsWrap);
+            sets.forEach((setItem) => appendWorkoutSet(row, setItem));
+            rows.appendChild(row);
+            setWorkoutEmptyState();
+
+            if (usePicker) {
+                const select = row.querySelector('.workout-name-select');
+                fillWorkoutNameSelect(select);
+                syncPickerCustomField(row);
+                refreshWorkoutNameSelects();
+                if (select) select.focus();
+                const customField = row.querySelector('.workout-custom-name');
+                if (select && select.value === OTHER_EXERCISE_VALUE && customField) customField.focus();
+            } else if (!fromPlan && !name) {
+                const customField = row.querySelector('.workout-custom-name');
+                if (customField) customField.focus();
+            }
+        }
+
+        async function loadWorkoutSection(dateKey) {
+            workoutDateKey = dateKey;
+            savedWorkoutExists = false;
+            setWorkoutLockState(workoutLocked);
+            gymExercises = [];
+            const rows = document.getElementById('workoutRows');
+            if (rows) rows.innerHTML = '';
+            setWorkoutEmptyState();
+
+            try {
+                const exerciseResponse = await api('/api/gym/exercises');
+                if (exerciseResponse.ok) {
+                    const exercises = await exerciseResponse.json();
+                    gymExercises = Array.isArray(exercises) ? exercises : [];
+                }
+            } catch (err) {
+                console.error('Error fetching gym exercises:', err);
+            }
+
+            let entries = [];
+            try {
+                const logResponse = await api('/api/gym/logs?date=' + encodeURIComponent(dateKey));
+                if (logResponse.ok) {
+                    const log = await logResponse.json();
+                    entries = log && Array.isArray(log.entries) ? log.entries.slice() : [];
+                    savedWorkoutExists = entries.length > 0;
+                }
+            } catch (err) {
+                console.error('Error fetching workout log:', err);
+            }
+
+            entries.forEach((entry) => {
+                const entryName = String(entry && entry.name || '').trim();
+                const validSets = entrySets(entry).filter((set) => Number(set && set.reps) > 0);
+                if (!entryName || !validSets.length) return;
+                appendWorkoutRow({ name: entryName, sets: validSets }, { fromPlan: true });
+            });
+            setWorkoutEmptyState();
+        }
+
+        function collectWorkoutEntries() {
+            const rows = [...document.querySelectorAll('#workoutRows .workout-row')];
+            const entries = [];
+            let incomplete = false;
+
+            rows.forEach((row) => {
+                const name = getWorkoutBlockName(row);
+                const sets = [];
+                let partialSet = false;
+
+                row.querySelectorAll('.workout-set').forEach((setEl) => {
+                    const repsInput = setEl.querySelector('.workout-set-reps');
+                    const weightInput = setEl.querySelector('.workout-set-weight');
+                    const repsRaw = repsInput ? repsInput.value.trim() : '';
+                    const weightRaw = weightInput ? weightInput.value.trim() : '';
+                    const reps = Number(repsRaw);
+
+                    if (!Number.isFinite(reps) || reps <= 0) {
+                        if (repsRaw || weightRaw) partialSet = true;
+                        return;
+                    }
+
+                    const set = { reps };
+                    if (weightRaw !== '') {
+                        const weight = Number(weightRaw);
+                        if (Number.isFinite(weight)) set.weight = weight;
+                    }
+                    sets.push(set);
+                });
+
+                if (!name) {
+                    if (sets.length || partialSet) incomplete = true;
+                    return;
+                }
+                if (sets.length === 0) {
+                    if (partialSet) incomplete = true;
+                    return;
+                }
+
+                entries.push({ name, sets });
+            });
+
+            return { entries, incomplete };
+        }
+
+        async function saveWorkout() {
+            if (!workoutDateKey || workoutLocked) return;
+
+            const { entries, incomplete } = collectWorkoutEntries();
+
+            try {
+                if (entries.length === 0) {
+                    if (incomplete) {
+                        showMessage('Each logged exercise needs a name and at least one set with reps.');
+                        return;
+                    }
+                    if (savedWorkoutExists) {
+                        const response = await api('/api/gym/logs?date=' + encodeURIComponent(workoutDateKey), {
+                            method: 'DELETE',
+                        });
+                        if (!response.ok && response.status !== 404) {
+                            throw new Error('Failed to clear workout');
+                        }
+                        savedWorkoutExists = false;
+                        showMessage('Workout cleared.');
+                    } else {
+                        showMessage('Add a set with reps to save.');
+                    }
+                    return;
+                }
+
+                const response = await api('/api/gym/logs', {
+                    method: 'PUT',
+                    body: JSON.stringify({ date: workoutDateKey, entries }),
+                });
+                if (!response.ok) {
+                    throw new Error('Failed to save workout');
+                }
+                savedWorkoutExists = true;
+                showMessage('Workout saved.');
+            } catch (err) {
+                console.error('Error saving workout:', err);
+                showMessage('Failed to save workout. Please try again.');
+            }
         }
 
         function closeCalendarScheduleMenu() {
@@ -443,16 +968,37 @@
 
                 const updatedTask = await response.json();
                 console.log('Task completion status updated:', updatedTask);
-                // Removed the showMessage call here to prevent completion notification
             } catch (err) {
                 console.error('Error updating task completion status:', err);
                 showMessage('Failed to update task completion status. Please try again.');
-                throw err; // Re-throw to allow checkbox to be reverted
+                throw err;
             }
+        }
+
+        function lockPageScroll(lock) {
+            document.documentElement.classList.toggle('modal-open', lock);
+            document.body.classList.toggle('modal-open', lock);
+        }
+
+        function stopScrollBleed(event) {
+            const scroller = event.target.closest && event.target.closest('.modal-scroll');
+            if (!scroller || !modalOverlay.contains(event.target)) {
+                event.preventDefault();
+                return;
+            }
+            if (event.type !== 'wheel') return;
+            const atTop = scroller.scrollTop <= 0 && event.deltaY < 0;
+            const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1 && event.deltaY > 0;
+            if (atTop || atBottom) event.preventDefault();
         }
 
         function closeChecklistModal() {
             modalOverlay.style.display = "none";
+            lockPageScroll(false);
+            workoutDateKey = null;
+            const workoutRows = document.getElementById('workoutRows');
+            if (workoutRows) workoutRows.innerHTML = '';
+            setWorkoutEmptyState();
             renderCalendar();
         }
 
@@ -463,6 +1009,35 @@
                 closeChecklistModal();
             }
         });
+        modalOverlay.addEventListener('wheel', stopScrollBleed, { passive: false });
+        modalOverlay.addEventListener('touchmove', stopScrollBleed, { passive: false });
+
+        const habitsTabButton = document.getElementById('habitsTab');
+        if (habitsTabButton) {
+            habitsTabButton.addEventListener('click', function () {
+                setDayModalTab('habits');
+            });
+        }
+
+        const workoutTabButton = document.getElementById('workoutTab');
+        if (workoutTabButton) {
+            workoutTabButton.addEventListener('click', function () {
+                setDayModalTab('workout');
+            });
+        }
+
+        const addWorkoutRowButton = document.getElementById('addWorkoutRow');
+        if (addWorkoutRowButton) {
+            addWorkoutRowButton.addEventListener('click', function () {
+                if (workoutLocked) return;
+                appendWorkoutRow({}, { picker: true });
+            });
+        }
+
+        const saveWorkoutButton = document.getElementById('saveWorkout');
+        if (saveWorkoutButton) {
+            saveWorkoutButton.addEventListener('click', saveWorkout);
+        }
 
         if (calendarScheduleChip) {
             calendarScheduleChip.addEventListener('click', function (event) {
