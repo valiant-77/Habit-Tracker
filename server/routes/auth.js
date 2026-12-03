@@ -3,7 +3,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
 const User = require('../models/User');
-const { authenticate, JWT_SECRET } = require('../middleware/auth');
+const { authenticate, JWT_SECRET, setAuthCookie, clearAuthCookie } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -49,10 +49,16 @@ router.post('/login', async (req, res) => {
         }
 
         const token = jwt.sign({ _id: user._id }, JWT_SECRET, { expiresIn: '1h' });
+        setAuthCookie(req, res, token);
         res.json({ token });
     } catch (err) {
         res.status(500).json({ error: 'Failed to login' });
     }
+});
+
+router.post('/logout', (req, res) => {
+    clearAuthCookie(res);
+    res.json({ message: 'Logged out' });
 });
 
 router.get('/user', authenticate, async (req, res) => {

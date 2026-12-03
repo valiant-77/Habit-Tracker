@@ -1,7 +1,20 @@
 (function requireAuth() {
-    if (!localStorage.getItem('token')) {
-        window.location.href = '/login.html';
+    document.documentElement.style.visibility = 'hidden';
+    var token = localStorage.getItem('token');
+    if (!token) {
+        window.location.replace('/login.html');
+        return;
     }
+
+    fetch('/api/user', { headers: { Authorization: token } })
+        .then(function (res) {
+            if (!res.ok) throw new Error('unauthorized');
+            document.documentElement.style.visibility = '';
+        })
+        .catch(function () {
+            localStorage.removeItem('token');
+            window.location.replace('/login.html');
+        });
 })();
 
 function bindLogout() {
@@ -10,8 +23,10 @@ function bindLogout() {
     btn.addEventListener('click', function (e) {
         e.preventDefault();
         if (confirm('Are you sure you want to logout?')) {
-            localStorage.removeItem('token');
-            window.location.href = '/index.html';
+            fetch('/api/logout', { method: 'POST' }).finally(function () {
+                localStorage.removeItem('token');
+                window.location.href = '/index.html';
+            });
         }
     });
 }

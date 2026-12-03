@@ -9,6 +9,7 @@ const taskRoutes = require('./routes/tasks');
 const completionRoutes = require('./routes/completion');
 const gymRoutes = require('./routes/gym');
 const { migrateSchedules } = require('./utils/migrateSchedules');
+const { requireAppPage } = require('./middleware/auth');
 
 const app = express();
 const PORT = process.env.PORT;
@@ -40,6 +41,7 @@ app.use(express.json());
     });
 });
 
+app.use(requireAppPage);
 app.use(express.static(path.join(__dirname, '../client')));
 
 app.use('/api', authRoutes);

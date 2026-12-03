@@ -16,7 +16,9 @@ async function api(url, options) {
 
     if (response.status === 401) {
         localStorage.removeItem('token');
-        window.location.href = '/login.html';
+        fetch('/api/logout', { method: 'POST' }).finally(function () {
+            window.location.href = '/login.html';
+        });
         throw new Error('Unauthorized');
     }
 
