@@ -89,7 +89,26 @@
             </div>
         </div>
 
-        <div class="relative bg-white dark:bg-slate-800 p-5 sm:p-8 rounded-2xl shadow-lg mb-8">
+        <div class="bg-white dark:bg-slate-800 p-5 sm:p-8 rounded-2xl shadow-lg mb-8">
+            <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 text-center mb-3">Yearly Progress Heatmap</h2>
+            <div class="flex items-center justify-center gap-4 mb-2">
+                <button id="prevYear" class="w-10 h-10 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full border border-gray-200 dark:border-slate-500 shadow-sm hover:bg-purple-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-purple-600 transition-all">&larr;</button>
+                <h4 id="yearLabel" class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 min-w-[8rem] text-center"></h4>
+                <button id="nextYear" class="w-10 h-10 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full border border-gray-200 dark:border-slate-500 shadow-sm hover:bg-purple-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-purple-600 transition-all">&rarr;</button>
+            </div>
+            <p class="text-center mb-6">
+                <span id="yearAvg" class="inline-block px-4 py-2 rounded-full bg-purple-50 dark:bg-purple-950 text-purple-800 dark:text-purple-200 font-semibold text-sm sm:text-base">—</span>
+            </p>
+            <div class="overflow-x-auto" id="heatmapScroll">
+                <div id="heatmap" class="flex min-w-max"></div>
+            </div>
+            <div id="heatmapTooltip" class="heatmap-chart-tooltip hidden" role="tooltip">
+                <div id="heatmapTooltipTitle" class="font-semibold"></div>
+                <div id="heatmapTooltipBody"></div>
+            </div>
+        </div>
+
+        <div class="relative bg-white dark:bg-slate-800 p-5 sm:p-8 rounded-2xl shadow-lg">
             <div class="flex flex-col lg:flex-row lg:items-stretch lg:justify-between gap-5 lg:gap-10">
                 <div class="w-full max-w-lg mx-auto lg:mx-0 lg:w-[28rem] shrink-0">
                     <div class="flex items-center justify-center gap-4 h-10 mb-1">
@@ -110,25 +129,6 @@
                         <p class="text-gray-500 dark:text-gray-400">Click a day to see that day's exercises.</p>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <div class="bg-white dark:bg-slate-800 p-5 sm:p-8 rounded-2xl shadow-lg">
-            <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 text-center mb-3">Yearly Progress Heatmap</h2>
-            <div class="flex items-center justify-center gap-4 mb-2">
-                <button id="prevYear" class="w-10 h-10 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full border border-gray-200 dark:border-slate-500 shadow-sm hover:bg-purple-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-purple-600 transition-all">&larr;</button>
-                <h4 id="yearLabel" class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 min-w-[8rem] text-center"></h4>
-                <button id="nextYear" class="w-10 h-10 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-full border border-gray-200 dark:border-slate-500 shadow-sm hover:bg-purple-50 dark:hover:bg-slate-600 text-gray-600 dark:text-gray-300 hover:text-purple-600 transition-all">&rarr;</button>
-            </div>
-            <p class="text-center mb-6">
-                <span id="yearAvg" class="inline-block px-4 py-2 rounded-full bg-purple-50 dark:bg-purple-950 text-purple-800 dark:text-purple-200 font-semibold text-sm sm:text-base">—</span>
-            </p>
-            <div class="overflow-x-auto" id="heatmapScroll">
-                <div id="heatmap" class="flex min-w-max"></div>
-            </div>
-            <div id="heatmapTooltip" class="heatmap-chart-tooltip hidden" role="tooltip">
-                <div id="heatmapTooltipTitle" class="font-semibold"></div>
-                <div id="heatmapTooltipBody"></div>
             </div>
         </div>
     </div>
@@ -561,10 +561,10 @@
         function getHeatmapColor(value, isFuture) {
             if (isFuture) return 'bg-gray-50 border border-gray-100 dark:bg-slate-900 dark:border-slate-700';
             if (value === 0) return 'bg-gray-200 dark:bg-slate-700';
-            if (value <= 25) return 'bg-blue-100 dark:bg-blue-900';
-            if (value <= 50) return 'bg-blue-300 dark:bg-blue-700';
-            if (value <= 75) return 'bg-blue-500';
-            return 'bg-blue-700 text-white';
+            if (value <= 25) return 'bg-cyan-200 dark:bg-cyan-800';
+            if (value <= 50) return 'bg-blue-400 dark:bg-blue-600';
+            if (value <= 75) return 'bg-indigo-500 dark:bg-indigo-400';
+            return 'bg-violet-700 dark:bg-violet-300';
         }
 
         // Function to update the monthly chart showing weekly data with fixed week ranges
@@ -782,10 +782,10 @@
                 const legendItems = [
                     { label: 'Upcoming', color: 'bg-gray-50 border border-gray-200 dark:bg-slate-900 dark:border-slate-700' },
                     { label: '0%', color: 'bg-gray-200 dark:bg-slate-700' },
-                    { label: '1-25%', color: 'bg-blue-100 dark:bg-blue-900' },
-                    { label: '26-50%', color: 'bg-blue-300 dark:bg-blue-700' },
-                    { label: '51-75%', color: 'bg-blue-500' },
-                    { label: '76-100%', color: 'bg-blue-700' }
+                    { label: '1-25%', color: 'bg-cyan-200 dark:bg-cyan-800' },
+                    { label: '26-50%', color: 'bg-blue-400 dark:bg-blue-600' },
+                    { label: '51-75%', color: 'bg-indigo-500 dark:bg-indigo-400' },
+                    { label: '76-100%', color: 'bg-violet-700 dark:bg-violet-300' }
                 ];
 
                 legendItems.forEach(item => {
