@@ -109,6 +109,7 @@
         </div>
 
         <div class="relative bg-white dark:bg-slate-800 p-5 sm:p-8 rounded-2xl shadow-lg">
+            <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 text-center mb-3">Workout</h2>
             <div class="flex flex-col lg:flex-row lg:items-stretch lg:justify-between gap-5 lg:gap-10">
                 <div class="w-full max-w-lg mx-auto lg:mx-0 lg:w-[28rem] shrink-0">
                     <div class="flex items-center justify-center gap-4 h-10 mb-1">
@@ -124,7 +125,7 @@
                     </div>
                 </div>
                 <div class="w-full max-w-lg mx-auto lg:mx-0 lg:ml-auto lg:w-[32rem] shrink-0 flex flex-col">
-                    <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 text-center leading-10 h-10 mb-1">Workout</h2>
+                    <div class="hidden lg:block h-10 mb-1"></div>
                     <div id="workoutDayPanel" class="h-[20rem] sm:h-[22rem] lg:h-[24rem] rounded-2xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-900/60 p-4 sm:p-5 text-sm text-gray-800 dark:text-gray-100 overflow-y-auto">
                         <p class="text-gray-500 dark:text-gray-400">Click a day to see that day's exercises.</p>
                     </div>
@@ -561,10 +562,10 @@
         function getHeatmapColor(value, isFuture) {
             if (isFuture) return 'bg-gray-50 border border-gray-100 dark:bg-slate-900 dark:border-slate-700';
             if (value === 0) return 'bg-gray-200 dark:bg-slate-700';
-            if (value <= 25) return 'bg-cyan-200 dark:bg-cyan-800';
-            if (value <= 50) return 'bg-blue-400 dark:bg-blue-600';
-            if (value <= 75) return 'bg-indigo-500 dark:bg-indigo-400';
-            return 'bg-violet-700 dark:bg-violet-300';
+            if (value <= 25) return 'bg-cyan-200 dark:bg-cyan-400';
+            if (value <= 50) return 'bg-blue-400 dark:bg-blue-500';
+            if (value <= 75) return 'bg-indigo-500 dark:bg-indigo-600';
+            return 'bg-violet-700 dark:bg-violet-800';
         }
 
         // Function to update the monthly chart showing weekly data with fixed week ranges
@@ -782,10 +783,10 @@
                 const legendItems = [
                     { label: 'Upcoming', color: 'bg-gray-50 border border-gray-200 dark:bg-slate-900 dark:border-slate-700' },
                     { label: '0%', color: 'bg-gray-200 dark:bg-slate-700' },
-                    { label: '1-25%', color: 'bg-cyan-200 dark:bg-cyan-800' },
-                    { label: '26-50%', color: 'bg-blue-400 dark:bg-blue-600' },
-                    { label: '51-75%', color: 'bg-indigo-500 dark:bg-indigo-400' },
-                    { label: '76-100%', color: 'bg-violet-700 dark:bg-violet-300' }
+                    { label: '1-25%', color: 'bg-cyan-200 dark:bg-cyan-400' },
+                    { label: '26-50%', color: 'bg-blue-400 dark:bg-blue-500' },
+                    { label: '51-75%', color: 'bg-indigo-500 dark:bg-indigo-600' },
+                    { label: '76-100%', color: 'bg-violet-700 dark:bg-violet-800' }
                 ];
 
                 legendItems.forEach(item => {
