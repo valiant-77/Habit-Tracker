@@ -1,5 +1,5 @@
 const ACTIVE_SCHEDULE_STORAGE_KEY = 'activeScheduleId';
-const MAX_SCHEDULES = 5;
+const MAX_SCHEDULES = 10;
 
 function getActiveScheduleId() {
     try {

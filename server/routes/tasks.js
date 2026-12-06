@@ -62,8 +62,8 @@ router.patch('/reorder', authenticate, reorderUserTasks);
 router.post('/', authenticate, async (req, res) => {
     const { name, time, endTime, scheduleId } = req.body;
 
-    if (!name || !time) {
-        return res.status(400).json({ error: 'Task name and time are required' });
+    if (!name) {
+        return res.status(400).json({ error: 'Task name is required' });
     }
 
     try {
@@ -71,7 +71,7 @@ router.post('/', authenticate, async (req, res) => {
 
         const taskData = {
             name,
-            time,
+            time: time || '',
             user: req.user._id,
             schedule: schedule._id,
         };
@@ -99,12 +99,12 @@ router.put('/:id', authenticate, async (req, res) => {
     const { id } = req.params;
     const { name, time, endTime, order } = req.body;
 
-    if (!name || !time) {
-        return res.status(400).json({ error: 'Task name and time are required' });
+    if (!name) {
+        return res.status(400).json({ error: 'Task name is required' });
     }
 
     try {
-        const setFields = { name, time };
+        const setFields = { name, time: time || '' };
         if (typeof order === 'number') {
             setFields.order = order;
         }

@@ -224,9 +224,10 @@
         }
 
         function formatTimeDisplay(startTime, endTime) {
-            if (!startTime) return '';
             const start = formatTime(startTime);
-            return endTime ? `${start}–${formatTime(endTime)}` : start;
+            const end = formatTime(endTime);
+            if (start && end) return `${start}–${end}`;
+            return start || end;
         }
 
         function sortTasks(tasks) {

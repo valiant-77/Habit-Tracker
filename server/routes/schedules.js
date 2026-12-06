@@ -5,7 +5,7 @@ const { authenticate } = require('../middleware/auth');
 const { getOrCreateFirstSchedule } = require('../utils/scheduleHelpers');
 
 const router = express.Router();
-const MAX_SCHEDULES = 5;
+const MAX_SCHEDULES = 10;
 
 function normalizeName(name) {
     return String(name || '').trim();
@@ -37,7 +37,7 @@ router.post('/', authenticate, async (req, res) => {
         const existing = await Schedule.find({ user: req.user._id });
 
         if (existing.length >= MAX_SCHEDULES) {
-            return res.status(400).json({ error: 'Maximum of 5 schedules allowed' });
+            return res.status(400).json({ error: 'Maximum of 10 schedules allowed' });
         }
 
         if (existing.some((schedule) => namesMatch(schedule.name, name))) {

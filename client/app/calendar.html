@@ -242,16 +242,10 @@
         
         // Helper function to format time display with start and end times
         function formatTimeDisplay(startTime, endTime) {
-            if (!startTime) return "";
-            
             const formattedStart = formatTime(startTime);
-            
-            if (endTime) {
-                const formattedEnd = formatTime(endTime);
-                return `${formattedStart}-${formattedEnd}`;
-            }
-            
-            return formattedStart;
+            const formattedEnd = formatTime(endTime);
+            if (formattedStart && formattedEnd) return `${formattedStart}-${formattedEnd}`;
+            return formattedStart || formattedEnd;
         }
 
         // Function to render the calendar

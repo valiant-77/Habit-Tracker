@@ -285,6 +285,7 @@
         // Shared variables
         const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
         const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        const dayNamesShort = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
         let today = new Date();
         let currentDate = new Date();
         let currentYear = currentDate.getFullYear();
@@ -745,7 +746,7 @@
                         const isFuture = cellDate > today;
                         const completionRate = completionData[dateKey] || 0;
 
-                        const statusTitle = `${monthNames[month]} ${day}, ${year}`;
+                        const statusTitle = `${dayNamesShort[cellDate.getDay()]}, ${monthNames[month]} ${day}, ${year}`;
                         const statusBody = isFuture ? 'Upcoming' : `Completion: ${completionRate.toFixed(1)}%`;
                         cell.className = `w-8 h-8 flex-shrink-0 rounded-md cursor-pointer ${getHeatmapColor(completionRate, isFuture)} hover:ring-2 hover:ring-blue-400 hover:ring-offset-1 dark:hover:ring-offset-slate-800 transition-all duration-200`;
                         cell.setAttribute('role', 'button');
