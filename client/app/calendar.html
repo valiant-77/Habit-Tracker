@@ -344,12 +344,16 @@
                 } else {
                 tasks.forEach(task => {
                     const isCompleted = isCompletedOn(task, selectedDate);
+                    const captionLabel = escapeHtml(String(task.caption || '').trim());
                     const taskItem = document.createElement("li");
-                    taskItem.className = "py-3 flex items-center gap-3";
+                    taskItem.className = captionLabel ? "py-3 flex items-start gap-3" : "py-3 flex items-center gap-3";
                     taskItem.innerHTML = `
-                        <input type="checkbox" class="h-5 w-5 rounded text-blue-600 focus:ring-blue-500 flex-shrink-0 ${futureDay ? 'opacity-50 cursor-not-allowed' : ''}"
+                        <input type="checkbox" class="h-5 w-5 rounded text-blue-600 focus:ring-blue-500 flex-shrink-0 ${captionLabel ? 'mt-0.5' : ''} ${futureDay ? 'opacity-50 cursor-not-allowed' : ''}"
                             ${isCompleted ? 'checked' : ''} ${futureDay ? 'disabled' : ''} data-task-id="${escapeHtml(task._id)}">
-                        <span class="min-w-0 flex-1 text-sm md:text-base text-gray-800 dark:text-gray-100 ${isCompleted ? 'line-through text-gray-400' : ''}">${escapeHtml(task.name)}</span>
+                        <div class="min-w-0 flex-1">
+                            <span class="task-name text-sm md:text-base text-gray-800 dark:text-gray-100 ${isCompleted ? 'line-through text-gray-400' : ''}">${escapeHtml(task.name)}</span>
+                            ${captionLabel ? `<span class="mt-0.5 block text-xs text-gray-500 dark:text-gray-400 break-words ${isCompleted ? 'line-through' : ''}">${captionLabel}</span>` : ''}
+                        </div>
                         <span class="text-sm text-gray-500 whitespace-nowrap">${escapeHtml(formatTimeDisplay(task.time, task.endTime))}</span>
                     `;
                     checklistList.appendChild(taskItem);
@@ -357,7 +361,8 @@
                     if (futureDay) return;
 
                     const checkbox = taskItem.querySelector('input[type="checkbox"]');
-                    const nameEl = taskItem.querySelector('span.min-w-0');
+                    const nameEl = taskItem.querySelector('.task-name');
+                    const captionEl = taskItem.querySelector('span.break-words');
                     checkbox.addEventListener('change', async () => {
                         try {
                             await updateTaskCompletionStatus(task._id, checkbox.checked, selectedDate);
@@ -365,6 +370,7 @@
                             task.completed[selectedDate] = checkbox.checked;
                             nameEl.classList.toggle('line-through', checkbox.checked);
                             nameEl.classList.toggle('text-gray-400', checkbox.checked);
+                            if (captionEl) captionEl.classList.toggle('line-through', checkbox.checked);
                             renderCalendar();
                         } catch (err) {
                             console.error('Error updating completion status:', err);

@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 const taskSchema = new mongoose.Schema({
     name: { type: String, required: true },
+    caption: { type: String, required: false },
     time: { type: String, required: false },
     endTime: { type: String, required: false },
     order: { type: Number, required: false },

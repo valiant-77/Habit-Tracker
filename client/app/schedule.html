@@ -175,6 +175,15 @@
       class="mb-4 w-full min-h-[44px] text-base rounded-lg border border-gray-300 dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
       onkeydown="handleEnterKey(event)" 
     />
+    <input
+      type="text"
+      id="taskCaption"
+      placeholder="Caption (optional)"
+      maxlength="80"
+      autocomplete="off"
+      class="mb-4 w-full min-h-[44px] text-base rounded-lg border border-gray-300 dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+      onkeydown="handleEnterKey(event)"
+    />
     <div class="mb-4">
       <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Start Time (optional)</label>
       <input
@@ -221,6 +230,15 @@
       autocomplete="off"
       class="mb-4 w-full min-h-[44px] text-base rounded-lg border border-gray-300 dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
       onkeydown="handleEditEnterKey(event)" 
+    />
+    <input
+      type="text"
+      id="editTaskCaption"
+      placeholder="Caption (optional)"
+      maxlength="80"
+      autocomplete="off"
+      class="mb-4 w-full min-h-[44px] text-base rounded-lg border border-gray-300 dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+      onkeydown="handleEditEnterKey(event)"
     />
     <div class="mb-4">
       <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Start Time (optional)</label>
@@ -785,6 +803,7 @@
               const row = rows[index];
               const taskData = {
                 name: row.dataset.taskName,
+                caption: row.dataset.taskCaption || '',
                 time: row.dataset.startTime,
                 order: index,
               };
@@ -843,13 +862,16 @@
             ? '1 task · drag to reorder'
             : `${tasks.length} tasks · drag to reorder`;
     
-          tasks.forEach(({ name, time, endTime, _id }) => {
+          tasks.forEach(({ name, caption, time, endTime, _id }) => {
             const newRow = document.createElement('div');
             const timeLabel = escapeHtml(formatTime(time, endTime));
-            const alignClass = timeLabel ? 'items-start sm:items-center' : 'items-center';
+            const captionText = String(caption || '').trim();
+            const captionLabel = escapeHtml(captionText);
+            const alignClass = (timeLabel || captionLabel) ? 'items-start sm:items-center' : 'items-center';
             newRow.className = `task-card flex ${alignClass} gap-2 sm:gap-4 px-3 sm:px-5 py-3 sm:py-4 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors min-w-0`;
             newRow.dataset.taskId = String(_id);
             newRow.dataset.taskName = name;
+            newRow.dataset.taskCaption = captionText;
             newRow.dataset.startTime = time || "";
             newRow.dataset.endTime = endTime || "";
             
@@ -857,6 +879,7 @@
               <span class="drag-handle w-7 min-h-[44px] flex items-center justify-center text-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 select-none shrink-0" title="Drag to reorder" aria-label="Drag to reorder">&#8942;&#8942;</span>
               <div class="min-w-0 flex-1">
                 <p class="text-base sm:text-lg font-medium text-gray-900 dark:text-gray-100 break-words sm:truncate">${escapeHtml(name)}</p>
+                ${captionLabel ? `<p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400 break-words sm:truncate">${captionLabel}</p>` : ''}
                 ${timeLabel ? `<p class="sm:hidden mt-0.5 text-xs text-gray-500 dark:text-gray-400">${timeLabel}</p>` : ''}
               </div>
               <p class="hidden sm:block w-40 sm:w-56 text-sm sm:text-base text-gray-600 dark:text-gray-400 whitespace-nowrap">${timeLabel}</p>
@@ -911,6 +934,7 @@
         document.getElementById('addTaskModal').classList.add('hidden');
         document.getElementById('addTaskModal').classList.remove('flex');
         document.getElementById('taskName').value = ""; // Clear task name
+        document.getElementById('taskCaption').value = "";
         document.getElementById('taskTime').value = ""; // Clear task time
         document.getElementById('taskEndTime').value = ""; // Clear end time
         clearFieldError('taskName');
@@ -956,6 +980,7 @@
       // Function to add a new task
       async function addTask() {
         const taskName = document.getElementById('taskName').value;
+        const taskCaption = document.getElementById('taskCaption').value.trim();
         const taskTime = document.getElementById('taskTime').value;
         const taskEndTime = document.getElementById('taskEndTime').value;
     
@@ -971,6 +996,7 @@
 
             const taskData = {
               name: taskName,
+              caption: taskCaption,
               time: taskTime || '',
               scheduleId: activeScheduleId
             };
@@ -1010,6 +1036,7 @@
         const endTime24h = row.dataset.endTime || '';
     
         document.getElementById('editTaskName').value = taskName;
+        document.getElementById('editTaskCaption').value = row.dataset.taskCaption || '';
         document.getElementById('editTaskTime').value = startTime24h;
         document.getElementById('editTaskEndTime').value = endTime24h;
         document.getElementById('editTaskModal').classList.remove('hidden');
@@ -1029,6 +1056,7 @@
       // Function to save the edited task
       async function saveEditedTask() {
         const taskName = document.getElementById('editTaskName').value;
+        const taskCaption = document.getElementById('editTaskCaption').value.trim();
         const taskTime = document.getElementById('editTaskTime').value;
         const taskEndTime = document.getElementById('editTaskEndTime').value;
         const taskId = document.getElementById('editTaskModal').dataset.taskId;
@@ -1039,7 +1067,8 @@
         if (taskName) {
           try {
             const taskData = { 
-              name: taskName, 
+              name: taskName,
+              caption: taskCaption,
               time: taskTime || ''
             };
             

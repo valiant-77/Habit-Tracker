@@ -5,6 +5,11 @@ const { authenticate } = require('../middleware/auth');
 const { resolveOwnedSchedule, sendRouteError } = require('../utils/scheduleHelpers');
 
 const router = express.Router();
+const MAX_CAPTION_LENGTH = 80;
+
+function normalizeCaption(value) {
+    return String(value || '').trim().slice(0, MAX_CAPTION_LENGTH);
+}
 
 function sortTasksByOrderThenTime(tasks) {
     const hasOrder = tasks.some((t) => typeof t.order === 'number');
@@ -60,7 +65,7 @@ router.post('/reorder', authenticate, reorderUserTasks);
 router.patch('/reorder', authenticate, reorderUserTasks);
 
 router.post('/', authenticate, async (req, res) => {
-    const { name, time, endTime, scheduleId } = req.body;
+    const { name, time, endTime, caption, scheduleId } = req.body;
 
     if (!name) {
         return res.status(400).json({ error: 'Task name is required' });
@@ -71,6 +76,7 @@ router.post('/', authenticate, async (req, res) => {
 
         const taskData = {
             name,
+            caption: normalizeCaption(caption),
             time: time || '',
             user: req.user._id,
             schedule: schedule._id,
@@ -97,14 +103,14 @@ router.post('/', authenticate, async (req, res) => {
 
 router.put('/:id', authenticate, async (req, res) => {
     const { id } = req.params;
-    const { name, time, endTime, order } = req.body;
+    const { name, time, endTime, caption, order } = req.body;
 
     if (!name) {
         return res.status(400).json({ error: 'Task name is required' });
     }
 
     try {
-        const setFields = { name, time: time || '' };
+        const setFields = { name, time: time || '', caption: normalizeCaption(caption) };
         if (typeof order === 'number') {
             setFields.order = order;
         }
