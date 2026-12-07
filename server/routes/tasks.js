@@ -5,7 +5,7 @@ const { authenticate } = require('../middleware/auth');
 const { resolveOwnedSchedule, sendRouteError } = require('../utils/scheduleHelpers');
 
 const router = express.Router();
-const MAX_CAPTION_LENGTH = 80;
+const MAX_CAPTION_LENGTH = 150;
 
 function normalizeCaption(value) {
     return String(value || '').trim().slice(0, MAX_CAPTION_LENGTH);

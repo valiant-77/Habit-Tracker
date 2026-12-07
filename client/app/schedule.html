@@ -179,7 +179,7 @@
       type="text"
       id="taskCaption"
       placeholder="Caption (optional)"
-      maxlength="80"
+      maxlength="150"
       autocomplete="off"
       class="mb-4 w-full min-h-[44px] text-base rounded-lg border border-gray-300 dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
       onkeydown="handleEnterKey(event)"
@@ -235,7 +235,7 @@
       type="text"
       id="editTaskCaption"
       placeholder="Caption (optional)"
-      maxlength="80"
+      maxlength="150"
       autocomplete="off"
       class="mb-4 w-full min-h-[44px] text-base rounded-lg border border-gray-300 dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
       onkeydown="handleEditEnterKey(event)"
@@ -878,11 +878,11 @@
             newRow.innerHTML = `
               <span class="drag-handle w-7 min-h-[44px] flex items-center justify-center text-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 select-none shrink-0" title="Drag to reorder" aria-label="Drag to reorder">&#8942;&#8942;</span>
               <div class="min-w-0 flex-1">
-                <p class="text-base sm:text-lg font-medium text-gray-900 dark:text-gray-100 break-words sm:truncate">${escapeHtml(name)}</p>
-                ${captionLabel ? `<p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400 break-words sm:truncate">${captionLabel}</p>` : ''}
+                <p class="text-base sm:text-lg font-medium text-gray-900 dark:text-gray-100 break-words">${escapeHtml(name)}</p>
+                ${captionLabel ? `<p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400 break-words sm:max-w-xs">${captionLabel}</p>` : ''}
                 ${timeLabel ? `<p class="sm:hidden mt-0.5 text-xs text-gray-500 dark:text-gray-400">${timeLabel}</p>` : ''}
               </div>
-              <p class="hidden sm:block w-40 sm:w-56 text-sm sm:text-base text-gray-600 dark:text-gray-400 whitespace-nowrap">${timeLabel}</p>
+              <p class="hidden sm:block w-40 sm:w-56 text-sm sm:text-base text-gray-600 dark:text-gray-400 whitespace-nowrap shrink-0">${timeLabel}</p>
               <div class="flex items-center justify-end gap-1 flex-shrink-0">
                 <button type="button" onclick="openEditTaskModal(this)" class="p-2 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-slate-700" title="Edit">
                   <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
